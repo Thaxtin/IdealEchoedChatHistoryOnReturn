@@ -54,7 +54,10 @@ function E.InitMinimap()
   bg:SetSize(23, 23)
   bg:SetPoint("CENTER", button, "CENTER", 0, 0)
   local icon = button:CreateTexture(nil, "ARTWORK")
-  icon:SetSize(23, 23)
+  -- 20x20 = IRS square-icon geometry. 23 is IDATA's size for
+  -- round-masked custom art; a square game icon at 23 touches
+  -- the ring (live catch 2026-12-26, whistle).
+  icon:SetSize(20, 20)
   icon:SetPoint("CENTER", button, "CENTER", 0, 0)
   icon:SetTexture(E.BUTTON_ICON)
   -- Stock square icon cropped to the round rim.

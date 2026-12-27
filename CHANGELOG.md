@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3 (2026-12-26, unpublished)
+
+- Minimap whistle now sits inside its ring (icon sized to the
+  family square-icon geometry instead of touching the border).
+
 ## 0.1.2 (2026-12-26, unpublished)
 
 - About page family list now includes Ideal Detailed Analysis &
