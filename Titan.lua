@@ -20,26 +20,38 @@ local feedObject = nil
 -- identically. While standing down the information
 -- block is the stand-down words, identical to chat
 -- and panel.
+-- Family colour scheme (AGENTS 2026-12-24): header
+-- gold, information cream, click lines grey, embedded
+-- in the shared lines so every host renders identical.
+local CREAM = "|cffebe6d6"
+local function LineWord(n)
+  return n == 1 and "1 line" or (n .. " lines")
+end
+E.LineWord = LineWord
+
 function E.TooltipLines(clickLines)
   local lines = {
-    "|cffffffffIECHO " .. E.VERSION .. "|r",
+    "|cffffd200IECHO " .. E.VERSION .. "|r",
   }
   local standDown = E.StandDownName()
   if standDown then
-    lines[#lines + 1] = E.StandDownText(standDown)
+    lines[#lines + 1] = CREAM
+      .. E.StandDownText(standDown) .. "|r"
   else
-    lines[#lines + 1] = "Holding: " .. E.SavedLineCount()
-      .. " lines for this character"
+    lines[#lines + 1] = CREAM .. "Holding: "
+      .. LineWord(E.SavedLineCount())
+      .. " for this character|r"
     for _, line in ipairs(E.SavedBreakdown()) do
-      lines[#lines + 1] = "  " .. line
+      lines[#lines + 1] = CREAM .. "  " .. line .. "|r"
     end
-    lines[#lines + 1] = "Keeping: last " .. E.KEEP_LINES
-      .. " lines per tab"
-    lines[#lines + 1] = "Whispers: "
+    lines[#lines + 1] = CREAM .. "Keeping: last "
+      .. E.KEEP_LINES .. " lines per tab|r"
+    lines[#lines + 1] = CREAM .. "Whispers: "
       .. (E.DB().saveWhispers and "saved" or "not saved")
+      .. "|r"
   end
   for _, line in ipairs(clickLines or {}) do
-    lines[#lines + 1] = "|cff999999" .. line .. "|r"
+    lines[#lines + 1] = "|cffb3b3b3" .. line .. "|r"
   end
   return lines
 end
@@ -106,7 +118,7 @@ function E.ToggleMenu(anchor)
     if level ~= 1 then return end
     for _, entry in ipairs(E.MenuModel()) do
       local info = UIDropDownMenu_CreateInfo()
-      info.text = entry.label
+      info.text = "|cffebe6d6" .. entry.label .. "|r"
       info.checked = entry.selected
       info.notCheckable = entry.notCheckable == true
       info.isNotRadio = true
@@ -134,7 +146,7 @@ local function PrepareTitanMenu()
     local e = entry
     if type(addButton) == "function" then
       pcall(addButton, {
-        text = entry.label,
+        text = "|cffebe6d6" .. entry.label .. "|r",
         checked = entry.selected,
         notCheckable = entry.notCheckable == true,
         isNotRadio = true,
@@ -202,7 +214,7 @@ end
 
 function E.RefreshBroker()
   if feedObject then
-    local text = E.SavedLineCount() .. " lines"
+    local text = LineWord(E.SavedLineCount())
     feedObject.label = "IECHO"
     feedObject.text = text
     SyncTitanDisplay("IECHO", text)
@@ -240,7 +252,7 @@ function E.InitBroker()
     category = "Ideal",
     tocname = E.ADDON_FOLDER,
     label = "IECHO",
-    text = E.SavedLineCount() .. " lines",
+    text = LineWord(E.SavedLineCount()),
     icon = E.BUTTON_ICON,
     OnClick = function(frame, button)
       if button == "RightButton" then

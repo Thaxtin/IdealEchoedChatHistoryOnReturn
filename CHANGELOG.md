@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (first published release)
+## 1.0.0 (2026-12-26, first published release)
 
 - Coloured chat restore after reload and relog, gold divider,
   whisper tabs reopen, per-tab recording control, Titan line

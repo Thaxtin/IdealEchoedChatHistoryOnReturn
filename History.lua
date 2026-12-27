@@ -479,7 +479,6 @@ function E.Restore()
   if type(charHist.savedAt) ~= "number"
     or time() - charHist.savedAt > E.EXPIRY_SECONDS then
     db.history[key] = nil
-    E.Log("expired history wiped for " .. key)
     return 0
   end
   -- Tab match by name first, index fallback: survives
@@ -550,7 +549,6 @@ function E.Restore()
       end
     end
   end
-  E.Log("restored " .. total .. " lines for " .. key)
   return total
 end
 

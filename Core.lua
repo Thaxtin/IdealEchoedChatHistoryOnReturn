@@ -49,8 +49,9 @@ end
 -- John Proof defaults (brief ledger 17): restore on,
 -- 250 per tab, whispers saved, Battle.net never, 7-day
 -- expiry, minimap button shown, zero setup. The numbers
--- are fixed in code; the only stored choices are the
--- whisper tick and the minimap button.
+-- are fixed in code; stored choices are the whisper
+-- tick, reopen-whisper-tabs tick, per-tab recording
+-- opt-outs, and the minimap button.
 local DEFAULTS = {
   saveWhispers = true,
   reopenWhisperTabs = true,
@@ -70,15 +71,6 @@ function E.DB()
   if type(db.history) ~= "table" then db.history = {} end
   dbInitializedFor = db
   return db
-end
-
--- Lean capped test log (unpublished build only, stripped
--- at publish prep). Stored, never printed.
-function E.Log(msg)
-  local db = E.DB()
-  if type(db.log) ~= "table" then db.log = {} end
-  db.log[#db.log + 1] = tostring(msg)
-  while #db.log > 50 do table.remove(db.log, 1) end
 end
 
 -- Per-character storage key: Name-Realm, spaces stripped
@@ -220,7 +212,6 @@ function E.ClearHistory(confirmed)
   if E.MarkClearedBoundary then
     E.MarkClearedBoundary()
   end
-  E.Log("history cleared for " .. key)
   if E.RefreshPanel then E.RefreshPanel() end
   if E.RefreshBroker then E.RefreshBroker() end
   return true

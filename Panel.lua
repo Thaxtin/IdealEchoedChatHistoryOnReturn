@@ -183,14 +183,14 @@ end
 -- fits, opens at its own top on tab select.
 local function TextPage(parent)
   local page = CreateFrame("Frame", nil, parent)
-  page:SetPoint("TOPLEFT", parent, "TOPLEFT", 24, -100)
+  page:SetPoint("TOPLEFT", parent, "TOPLEFT", 8, -100)
   page:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT",
-    -24, 40)
+    -8, 40)
   local sf = CreateFrame("ScrollFrame", nil, page)
   sf:SetPoint("TOPLEFT", 0, 0)
   sf:SetPoint("BOTTOMRIGHT", -14, 0)
   local child = CreateFrame("Frame", nil, sf)
-  child:SetSize(484, 300)
+  child:SetSize(514, 300)
   sf:SetScrollChild(child)
   sf:EnableMouseWheel(true)
   local bar = CreateFrame("Slider", nil, page)
@@ -379,15 +379,14 @@ local function BuildPanel()
 
   -- SOP section 5 title: Cinzel, full name + version
   -- from the .toc, metallic gold, TOP (0,-17), FitTitle
-  -- step-down flooring at 14. Long name: start at 17
-  -- (IDATA measured-metric lesson), step down only if
-  -- the rendered string still crowds the house X.
+  -- step-down flooring at 14: start at 20, step down
+  -- only while the rendered string crowds the house X.
   local title = panel:CreateFontString(nil, "OVERLAY",
     "GameFontNormalLarge")
   title:SetPoint("TOP", panel, "TOP", 0, -17)
   title:SetText(E.FULL_NAME .. "  v" .. E.VERSION)
   title:SetTextColor(0.83, 0.69, 0.22)
-  local size = 17
+  local size = 20
   local fontPath = "Interface\\AddOns\\" .. E.ADDON_FOLDER
     .. "\\CinzelBold.ttf"
   local okFont = title:SetFont(fontPath, size, "")
@@ -546,7 +545,7 @@ local function BuildPanel()
     "GameFontNormal")
   plain:SetPoint("TOPLEFT", settings, "TOPLEFT", 28,
     tabY - 4)
-  plain:SetWidth(484)
+  plain:SetWidth(514)
   plain:SetJustifyH("LEFT")
   plain:SetTextColor(0.92, 0.90, 0.84)
   plain:SetText("Saved chat is stored as plain text on "
@@ -562,7 +561,7 @@ local function BuildPanel()
     "OVERLAY", "GameFontNormal")
   standDownText:SetPoint("TOPLEFT", settings, "TOPLEFT",
     28, tabY - 94)
-  standDownText:SetWidth(484)
+  standDownText:SetWidth(514)
   standDownText:SetJustifyH("LEFT")
   standDownText:SetTextColor(1, 0.87, 0.60)
   standDownText:Hide()
@@ -586,11 +585,17 @@ local function BuildPanel()
     local fs = wn.child:CreateFontString(nil, "OVERLAY",
       "GameFontNormal")
     fs:SetPoint("TOPLEFT", 0, 0)
-    fs:SetWidth(484)
+    fs:SetWidth(514)
     fs:SetJustifyH("LEFT")
     fs:SetTextColor(0.92, 0.90, 0.84)
-    fs:SetText("First published release.\n\nYour chat, back in colour after a reload or relog, whisper tabs included.")
-    wn.child:SetSize(484, 60)
+    -- Two-tier (SOP section 11): version landmark gold,
+    -- body cream. "Published <date>" founding line joins
+    -- at listing when the date exists.
+    fs:SetText("|cffffd200v" .. E.VERSION .. "|r\n\n"
+      .. "First published release. Your chat, back in "
+      .. "colour after a reload or relog, whisper tabs "
+      .. "included.")
+    wn.child:SetSize(514, 60)
   end
 
   -- About (SOP section 9 shape, unpublished form):
@@ -609,7 +614,7 @@ local function BuildPanel()
       local fs = child:CreateFontString(nil, "OVERLAY",
         font or "GameFontNormal")
       fs:SetPoint("TOPLEFT", 0, -y)
-      fs:SetWidth(484)
+      fs:SetWidth(514)
       fs:SetJustifyH("LEFT")
       fs:SetTextColor(r or 0.92, g or 0.90, b or 0.84)
       fs:SetText(text)
@@ -630,7 +635,7 @@ local function BuildPanel()
       local eb = CreateFrame("EditBox", nil, child,
         "BackdropTemplate")
       eb:SetPoint("TOPLEFT", 0, -y)
-      eb:SetSize(484, 24)
+      eb:SetSize(514, 24)
       HouseBackdrop(eb, 0.04, 0.04, 0.05)
       eb:SetFontObject("GameFontNormal")
       eb:SetTextColor(1, 0.87, 0.60)
@@ -666,6 +671,18 @@ local function BuildPanel()
     Block("Thaxtin, author of the Ideal addons")
     Block("Open with /iecho, the minimap button, "
       .. "or the Titan Panel readout.")
+    -- LISTING-TIME SLOT (SOP section 9): set
+    -- OWN_CURSEFORGE_ADDRESS to this addon's real
+    -- CurseForge address when the listing is created;
+    -- pointer + gold box then render between the open
+    -- line and the licence. Never invent an address.
+    local OWN_CURSEFORGE_ADDRESS = nil
+    if OWN_CURSEFORGE_ADDRESS then
+      Block("For full instructions, questions, or to "
+        .. "report a problem, see this addon's page "
+        .. "on CurseForge:")
+      GoldBox(OWN_CURSEFORGE_ADDRESS)
+    end
     Block("MIT License — Copyright (c) 2026 Thaxtin")
     Block("|cffffd200Other Ideal addons:|r")
     GoldBox("https://www.curseforge.com/members/IdealThaxtin")
@@ -700,7 +717,7 @@ local function BuildPanel()
       .. "Analyzer (IDATA)|r — Damage, threat and loot-roll "
       .. "meters, with threat on every nameplate.")
     Block("What changed in each build: see the What's New tab.")
-    child:SetSize(484, y + 6)
+    child:SetSize(514, y + 6)
   end
 
   -- SOP section 12 footer, final form, bottom centre.
@@ -729,14 +746,3 @@ function E.TogglePanel()
   end
 end
 
--- Bench seam: suite reads tick state after menu flips.
-function E._PanelTicks()
-  local out = {}
-  if whisperCheck then
-    out.whispers = whisperCheck:GetChecked()
-  end
-  if minimapCheck then
-    out.minimap = minimapCheck:GetChecked()
-  end
-  return out
-end

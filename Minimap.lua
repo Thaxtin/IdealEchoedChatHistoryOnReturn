@@ -4,10 +4,10 @@
 -- and hold drags it around the ring (SOP section 15),
 -- right click opens the mirror menu (SOP section 17:
 -- Save whispers tick only, same entries as Titan).
--- Hideable from Settings only. Icon is the working
--- pick Ability_Hunter_BeastCall (the whistle: call it
--- back), never the seal; Forever-client texture proof
--- is a live-walk item.
+-- Hideable from Settings only. Icon is the custom
+-- ice-blue speech bubble with echo arcs on a deep navy
+-- disc (IECHOBubble.tga, Thaxtin pick 2026-12-26),
+-- never the seal.
 
 local E = IECHO
 local button, dragMoved = nil, false
@@ -54,9 +54,10 @@ function E.InitMinimap()
   bg:SetSize(23, 23)
   bg:SetPoint("CENTER", button, "CENTER", 0, 0)
   local icon = button:CreateTexture(nil, "ARTWORK")
-  -- Custom round-masked disc (gold speech bubble + echo
-  -- arcs, drawn centred; Thaxtin pick 2026-12-26 over the
-  -- off-centre stock whistle): SOP section 22 round art =
+  -- Custom round-masked disc (ice-blue speech bubble +
+  -- echo arcs, drawn centred; Thaxtin pick 2026-12-26
+  -- over the off-centre stock whistle): SOP section 22
+  -- round art =
   -- 23x23, no texcoord crop.
   icon:SetSize(23, 23)
   icon:SetPoint("CENTER", button, "CENTER", 0, 0)
