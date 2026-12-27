@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.13 (2026-12-26, unpublished)
+
+- Titan tooltip breaks the held-lines count down per tab,
+  whisper tabs included.
+
 ## 0.1.12 (2026-12-26, unpublished)
 
 - Open whisper tabs now appear in the Record this tab

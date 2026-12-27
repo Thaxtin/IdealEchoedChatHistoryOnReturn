@@ -30,6 +30,9 @@ function E.TooltipLines(clickLines)
   else
     lines[#lines + 1] = "Holding: " .. E.SavedLineCount()
       .. " lines for this character"
+    for _, line in ipairs(E.SavedBreakdown()) do
+      lines[#lines + 1] = "  " .. line
+    end
     lines[#lines + 1] = "Keeping: last " .. E.KEEP_LINES
       .. " lines per tab"
     lines[#lines + 1] = "Whispers: "

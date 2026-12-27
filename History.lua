@@ -216,6 +216,40 @@ function E.Snapshot()
   return true
 end
 
+-- Per-tab held counts for the Titan tooltip, whisper
+-- tabs included (Thaxtin 2026-12-26).
+function E.SavedBreakdown()
+  local out = {}
+  local key = E.CharacterKey()
+  local charHist = key and E.DB().history[key]
+  if type(charHist) ~= "table" then return out end
+  if type(charHist.tabs) == "table" then
+    local ids = {}
+    for id in pairs(charHist.tabs) do ids[#ids + 1] = id end
+    table.sort(ids, function(a, b)
+      return tostring(a) < tostring(b) end)
+    for _, id in ipairs(ids) do
+      local tab = charHist.tabs[id]
+      if type(tab) == "table"
+        and type(tab.lines) == "table" then
+        out[#out + 1] = (tab.name or ("Chat " .. id))
+          .. ": " .. #tab.lines .. " lines"
+      end
+    end
+  end
+  if type(charHist.whisperTabs) == "table" then
+    for _, tab in ipairs(charHist.whisperTabs) do
+      if type(tab) == "table"
+        and type(tab.lines) == "table" then
+        out[#out + 1] = "Whisper: "
+          .. tostring(tab.target) .. ": "
+          .. #tab.lines .. " lines"
+      end
+    end
+  end
+  return out
+end
+
 -- Lines currently held for this character (the stored
 -- snapshot a reload/relog would restore). Titan readout.
 function E.SavedLineCount()
