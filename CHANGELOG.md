@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.6 (2026-12-26, unpublished)
+
+- Titan readout text now actually shows: Titan keeps its own
+  copy of the feed text and drops early updates, so IECHO
+  writes that copy directly (ITCH-proven mechanism).
+
 ## 0.1.5 (2026-12-26, unpublished)
 
 - Gold divider now truly fills the chat window width (safety

@@ -170,10 +170,39 @@ local function FixTitanRegistry()
   end
 end
 
+-- Titan does not read the LDB object when it draws:
+-- TitanLDB copies label/text into the registry's
+-- LDBVariables and updates that copy only from the
+-- attribute-changed callback, dropping changes that
+-- land before Titan's entering-world init finishes.
+-- LDB then suppresses same-value reassignments, so a
+-- blank copy sits blank (ITCH 1.0.33 live catch,
+-- mechanism adopted). Write Titan's copy directly
+-- when it differs and ask for a redraw.
+local function SyncTitanDisplay(label, text)
+  local tg = _G.Titan_G
+  local plugins = tg and tg.plugins
+  if not plugins or type(plugins.Get) ~= "function" then
+    return
+  end
+  local ok, plugin = pcall(plugins.Get, NAME)
+  if not ok or type(plugin) ~= "table" then return end
+  local ldb = plugin.LDBVariables
+  if type(ldb) ~= "table" then return end
+  if ldb.text == text and ldb.label == label then return end
+  ldb.text = text
+  ldb.label = label
+  if type(plugins.UpdateButton) == "function" then
+    pcall(plugins.UpdateButton, NAME)
+  end
+end
+
 function E.RefreshBroker()
   if feedObject then
+    local text = E.SavedLineCount() .. " lines"
     feedObject.label = "IECHO"
-    feedObject.text = E.SavedLineCount() .. " lines"
+    feedObject.text = text
+    SyncTitanDisplay("IECHO", text)
   end
   FixTitanRegistry()
 end
@@ -208,7 +237,7 @@ function E.InitBroker()
     category = "Ideal",
     tocname = E.ADDON_FOLDER,
     label = "IECHO",
-    text = "",
+    text = E.SavedLineCount() .. " lines",
     icon = E.BUTTON_ICON,
     OnClick = function(frame, button)
       if button == "RightButton" then
