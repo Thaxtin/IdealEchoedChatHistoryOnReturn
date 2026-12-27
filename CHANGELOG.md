@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 (2026-12-26, unpublished)
+
+- The gold divider now fills the chat window's full width, dashes
+  measured to each window so any size fits itself.
+
 ## 0.1.0 (2026-12-26, unpublished first build)
 
 - First build. Coloured in-window restore of the last 250 lines per

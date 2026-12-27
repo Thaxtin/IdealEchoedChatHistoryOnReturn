@@ -209,13 +209,62 @@ function E.PurgeStoredWhispers()
   end
 end
 
-function E.DividerText(savedAt)
+-- Divider fills the chat window's width: dashes split
+-- evenly either side of the words, measured against
+-- that frame's own width and font each restore, so any
+-- window size fits itself. Safety margin keeps the
+-- line off the edge so it never wraps. Any measure
+-- failure falls back to the plain one-dash form.
+local measureFS = nil
+local function MeasureWidth(frame, text)
+  if not frame or type(frame.CreateFontString)
+    ~= "function" then return nil end
+  if not measureFS then
+    local ok, fs = pcall(frame.CreateFontString, frame)
+    if not ok or not fs then return nil end
+    measureFS = fs
+  end
+  if type(frame.GetFont) == "function"
+    and type(measureFS.SetFont) == "function" then
+    local ok, font, size, flags = pcall(frame.GetFont, frame)
+    if ok and font and size then
+      pcall(measureFS.SetFont, measureFS, font, size, flags)
+    end
+  end
+  if type(measureFS.SetText) ~= "function"
+    or type(measureFS.GetStringWidth) ~= "function" then
+    return nil
+  end
+  measureFS:SetText(text)
+  local ok, w = pcall(measureFS.GetStringWidth, measureFS)
+  if ok and type(w) == "number" and w > 0 then
+    return w
+  end
+  return nil
+end
+
+function E.DividerText(savedAt, frame)
   local when = type(savedAt) == "number" and date
     and date("%H:%M", savedAt)
-  if when then
-    return "— restored chat above · " .. when .. " —"
+  local core = when
+    and (" restored chat above · " .. when .. " ")
+    or " restored chat above "
+  local dashes = 1
+  if frame and type(frame.GetWidth) == "function" then
+    local ok, frameW = pcall(frame.GetWidth, frame)
+    local coreW = MeasureWidth(frame, core)
+    local dashW = MeasureWidth(frame, "—")
+    if ok and type(frameW) == "number" and coreW
+      and dashW then
+      -- 28px margin: frame insets + scrollbar + slack.
+      local spare = frameW - 28 - coreW
+      dashes = math.floor(spare / (2 * dashW))
+      if dashes < 1 then dashes = 1 end
+      if dashes > 60 then dashes = 60 end
+    end
   end
-  return "— restored chat above —"
+  local side = string.rep("—", dashes)
+  return side .. core .. side
 end
 
 local restoredThisSession = false
@@ -238,7 +287,7 @@ local function RestoreTab(frame, saved, saveWhispers)
   end
   while #lines > E.KEEP_LINES do table.remove(lines, 1) end
   if #lines == 0 then return 0 end
-  local divider = E.DividerText(saved.savedAt)
+  local divider = E.DividerText(saved.savedAt, frame)
   local function Args(line)
     return line.t, line.r or 1, line.g or 1, line.b or 1,
       nil, nil, nil,

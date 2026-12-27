@@ -2,8 +2,8 @@
 ## Title: Ideal Echoed Chat History, On Return
 ## Notes: /reload — You mean your chat didn't get the memo?
 ## Author: Thaxtin
-## Version: 0.1.0
-## IconTexture: Interface\Icons\Ability_Hunter_BeastCall
+## Version: 0.1.1
+## IconTexture: Interface\AddOns\IdealEchoedChatHistoryOnReturn\IdealSeal
 ## OptionalDeps: Titan
 ## SavedVariables: IdealEchoedChatHistoryOnReturnDB
 Core.lua
