@@ -592,9 +592,7 @@ local function BuildPanel()
     -- body cream. "Published <date>" founding line joins
     -- at listing when the date exists.
     fs:SetText("|cffffd200v" .. E.VERSION .. "|r\n\n"
-      .. "First published release. Your chat, back in "
-      .. "colour after a reload or relog, whisper tabs "
-      .. "included.")
+      .. "Published December 26, 2026")
     wn.child:SetSize(514, 60)
   end
 
