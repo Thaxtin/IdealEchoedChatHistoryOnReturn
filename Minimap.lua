@@ -3,7 +3,7 @@
 -- pattern). Left click toggles the panel, left press
 -- and hold drags it around the ring (SOP section 15),
 -- right click opens the mirror menu (SOP section 17:
--- Open + Save whispers, same entries as Titan).
+-- Save whispers tick only, same entries as Titan).
 -- Hideable from Settings only. Icon is the working
 -- pick Ability_Hunter_BeastCall (the whistle: call it
 -- back), never the seal; Forever-client texture proof

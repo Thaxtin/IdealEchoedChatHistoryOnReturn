@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.4 (2026-12-26, unpublished)
+
+- Titan readout now shows how many lines are held for this
+  character (IECHO: 183 lines).
+- Right-click menus drop "Open the panel" — left click already
+  opens it. Save whispers tick stays.
+
 ## 0.1.3 (2026-12-26, unpublished)
 
 - Minimap whistle now sits inside its ring (icon sized to the

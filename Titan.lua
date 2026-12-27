@@ -4,8 +4,9 @@
 -- Titan Panel, one shared tooltip composer and one
 -- shared right-click menu model for minimap + Titan.
 -- Left click toggles the panel on both; right click
--- opens the mirror menu (Open the panel + Save
--- whispers tick). Minimap hide tick lives in Settings
+-- opens the mirror menu (Save whispers tick only;
+-- left click already opens the panel, Thaxtin
+-- 2026-12-26). Minimap hide tick lives in Settings
 -- only, never in either menu. Self-guards to a no-op
 -- when Titan/LibDataBroker is absent.
 
@@ -27,6 +28,8 @@ function E.TooltipLines(clickLines)
   if standDown then
     lines[#lines + 1] = E.StandDownText(standDown)
   else
+    lines[#lines + 1] = "Holding: " .. E.SavedLineCount()
+      .. " lines for this character"
     lines[#lines + 1] = "Keeping: last " .. E.KEEP_LINES
       .. " lines per tab"
     lines[#lines + 1] = "Whispers: "
@@ -51,22 +54,20 @@ function E.HideHoverTooltips()
   end
 end
 
--- Mirror menu model (SOP section 17): Open beside the
--- frequent tick, same entries both surfaces. The tick
--- writes exactly what the panel tick writes.
+-- Mirror menu model (SOP section 17): the frequent
+-- tick only, same entries both surfaces. No Open entry
+-- -- left click already opens the panel (Thaxtin
+-- 2026-12-26). The tick writes exactly what the panel
+-- tick writes.
 function E.MenuModel()
   return {
-    { kind = "open", label = "Open the panel",
-      selected = false, notCheckable = true },
     { kind = "whispers", label = "Save whispers",
       selected = E.DB().saveWhispers == true },
   }
 end
 
 local function MenuAction(entry)
-  if entry.kind == "open" then
-    if E.TogglePanel then E.TogglePanel() end
-  elseif entry.kind == "whispers" then
+  if entry.kind == "whispers" then
     E.SetSaveWhispers(not E.DB().saveWhispers)
   end
 end
@@ -106,7 +107,7 @@ function E.ToggleMenu(anchor)
       info.checked = entry.selected
       info.notCheckable = entry.notCheckable == true
       info.isNotRadio = true
-      info.keepShownOnClick = entry.kind ~= "open"
+      info.keepShownOnClick = true
       local e = entry
       info.func = function() MenuAction(e) end
       UIDropDownMenu_AddButton(info, level)
@@ -134,7 +135,7 @@ local function PrepareTitanMenu()
         checked = entry.selected,
         notCheckable = entry.notCheckable == true,
         isNotRadio = true,
-        keepShownOnClick = entry.kind ~= "open",
+        keepShownOnClick = true,
         func = function() MenuAction(e) end,
       })
     end
@@ -172,7 +173,7 @@ end
 function E.RefreshBroker()
   if feedObject then
     feedObject.label = "IECHO"
-    feedObject.text = ""
+    feedObject.text = E.SavedLineCount() .. " lines"
   end
   FixTitanRegistry()
 end

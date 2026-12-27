@@ -185,6 +185,22 @@ function E.Snapshot()
   return true
 end
 
+-- Lines currently held for this character (the stored
+-- snapshot a reload/relog would restore). Titan readout.
+function E.SavedLineCount()
+  local key = E.CharacterKey()
+  local charHist = key and E.DB().history[key]
+  if type(charHist) ~= "table"
+    or type(charHist.tabs) ~= "table" then return 0 end
+  local n = 0
+  for _, tab in pairs(charHist.tabs) do
+    if type(tab) == "table" and type(tab.lines) == "table" then
+      n = n + #tab.lines
+    end
+  end
+  return n
+end
+
 -- Toggle-off purge: stored whisper lines removed for
 -- every character (the tick is account-wide, so the
 -- promise is too).
