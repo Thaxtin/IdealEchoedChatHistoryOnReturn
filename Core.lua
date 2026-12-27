@@ -97,13 +97,29 @@ function E.CharacterKey()
   return name .. "-" .. realm:gsub("%s+", "")
 end
 
--- Stand-down (brief ledger 12): known history addons
--- only, confirmed folders. ChatMate restores in-window;
--- Chattynator replaces the frames and restores. CCat is
--- copy-window only and deliberately NOT a trigger.
+-- Stand-down (brief ledger 12; expanded Thaxtin
+-- 2026-12-26): Forever addons that restore chat history
+-- in-window (or their replacement frame) ON by default,
+-- folders verified in research/standdown-sweep-20261226.md.
+-- Opt-in/off-by-default history (NatterForever,
+-- ForeverTools, WoWForeverSuite, Leatrix_Plus et al.) is
+-- deliberately NOT a trigger: standing down on presence
+-- would kill IECHO for players who never enabled theirs.
+-- CCat is copy-window only, also not a trigger.
 local STAND_DOWN = {
   { folder = "ChatMate", display = "ChatMate" },
   { folder = "Chattynator", display = "Chattynator" },
+  { folder = "ChatterNatter", display = "ChatterNatter" },
+  { folder = "ChatPilot", display = "ChatPilot Forever" },
+  { folder = "DansChat", display = "Dan's Chat" },
+  { folder = "Glassy", display = "Glassy" },
+  { folder = "Prat-3.0", display = "Prat 3.0" },
+  { folder = "EllesmereUIChat", display = "EllesmereUI Chat" },
+  { folder = "ElvUI", display = "ElvUI" },
+  { folder = "Everchat", display = "Everchat" },
+  { folder = "MessengerChat", display = "Messenger Chat" },
+  { folder = "ForeverDB_Chat", display = "FDB Chat" },
+  { folder = "BazChat", display = "BazChat" },
 }
 E.STAND_DOWN_LIST = STAND_DOWN
 
