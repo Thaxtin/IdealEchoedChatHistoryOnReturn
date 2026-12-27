@@ -1,0 +1,196 @@
+-- Ideal Echoed Chat History, On Return (IECHO)
+-- Restore-only chat history: coloured lines back in their
+-- tabs after a reload or relog, gold divider under them.
+-- No copy window, no frame replacement, no helpers.
+-- Chat output: nothing prints on its own initiative
+-- (SOP section 18) except the settled stand-down line,
+-- once per login while another history addon is keeping
+-- chat, and answers to the player's own /iecho command.
+
+IECHO = IECHO or {}
+local E = IECHO
+
+E.FULL_NAME = "Ideal Echoed Chat History, On Return"
+E.ADDON_FOLDER = "IdealEchoedChatHistoryOnReturn"
+E.HOOK = "/reload — You mean your chat didn't get the memo?"
+E.SUBTITLE = "Your chat, back in colour after a reload."
+E.BUTTON_ICON = "Interface\\Icons\\Ability_Hunter_BeastCall"
+E.KEEP_LINES = 250
+E.EXPIRY_SECONDS = 7 * 24 * 60 * 60
+E.MIN_MAX_LINES = 512
+
+-- Version read from the .toc metadata, never hand-typed
+-- in code (suite row 13).
+local function TocVersion()
+  local getMeta = (C_AddOns and C_AddOns.GetAddOnMetadata)
+    or GetAddOnMetadata
+  if type(getMeta) == "function" then
+    local ok, v = pcall(getMeta, E.ADDON_FOLDER, "Version")
+    if ok and type(v) == "string" and v ~= "" then
+      return v
+    end
+  end
+  return ""
+end
+E.VERSION = TocVersion()
+
+-- Secret-value guard (converged peer shape): pcall so a
+-- missing/odd client function can never break a read.
+function E.IsSecret(v)
+  if type(issecretvalue) ~= "function" then return false end
+  local ok, secret = pcall(issecretvalue, v)
+  return ok and secret == true
+end
+function E.Readable(v)
+  return v ~= nil and not E.IsSecret(v)
+end
+
+-- John Proof defaults (brief ledger 17): restore on,
+-- 250 per tab, whispers saved, Battle.net never, 7-day
+-- expiry, minimap button shown, zero setup. The numbers
+-- are fixed in code; the only stored choices are the
+-- whisper tick and the minimap button.
+local DEFAULTS = {
+  saveWhispers = true,
+  minimapShow = true,
+  minimapAngle = 200,
+}
+E.DEFAULTS = DEFAULTS
+
+local dbInitializedFor = nil
+function E.DB()
+  local db = IdealEchoedChatHistoryOnReturnDB or {}
+  IdealEchoedChatHistoryOnReturnDB = db
+  if dbInitializedFor == db then return db end
+  for k, v in pairs(DEFAULTS) do
+    if db[k] == nil then db[k] = v end
+  end
+  if type(db.history) ~= "table" then db.history = {} end
+  dbInitializedFor = db
+  return db
+end
+
+-- Lean capped test log (unpublished build only, stripped
+-- at publish prep). Stored, never printed.
+function E.Log(msg)
+  local db = E.DB()
+  if type(db.log) ~= "table" then db.log = {} end
+  db.log[#db.log + 1] = tostring(msg)
+  while #db.log > 50 do table.remove(db.log, 1) end
+end
+
+-- Per-character storage key: Name-Realm, spaces stripped
+-- (ChatPilot keyed name only and collided across realms;
+-- brief ledger 10).
+function E.CharacterKey()
+  local name = UnitName and UnitName("player")
+  local realm = GetRealmName and GetRealmName()
+  if not E.Readable(name) or type(name) ~= "string"
+    or name == "" then
+    return nil
+  end
+  if not E.Readable(realm) or type(realm) ~= "string" then
+    realm = ""
+  end
+  return name .. "-" .. realm:gsub("%s+", "")
+end
+
+-- Stand-down (brief ledger 12): known history addons
+-- only, confirmed folders. ChatMate restores in-window;
+-- Chattynator replaces the frames and restores. CCat is
+-- copy-window only and deliberately NOT a trigger.
+local STAND_DOWN = {
+  { folder = "ChatMate", display = "ChatMate" },
+  { folder = "Chattynator", display = "Chattynator" },
+}
+E.STAND_DOWN_LIST = STAND_DOWN
+
+local function AddOnLoaded(folder)
+  local fn = (C_AddOns and C_AddOns.IsAddOnLoaded)
+    or IsAddOnLoaded
+  if type(fn) ~= "function" then return false end
+  local ok, loaded = pcall(fn, folder)
+  return ok and loaded == true
+end
+
+-- Display name of the addon we stand down for, or nil.
+function E.StandDownName()
+  for _, entry in ipairs(STAND_DOWN) do
+    if AddOnLoaded(entry.folder) then
+      return entry.display
+    end
+  end
+  return nil
+end
+
+-- The one settled chat line (Thaxtin 2026-12-26: chat is
+-- the project, so the notice lives in chat). Identical
+-- words in chat, panel and tooltip.
+function E.StandDownText(display)
+  return "IECHO standing down — " .. display
+    .. " is already keeping your chat history, so "
+    .. "nothing gets restored twice. Turn its history "
+    .. "off, or disable one of us."
+end
+
+-- Slash-command answers only (player action, SOP 18).
+function E.Print(msg)
+  local f = DEFAULT_CHAT_FRAME
+  if f and f.AddMessage then
+    f:AddMessage("|cffffd200IECHO|r " .. tostring(msg))
+  end
+end
+
+-- Single write path for the whisper tick: panel tick and
+-- both right-click menus land here (mirror standard,
+-- SOP section 17). Turning it off purges stored whisper
+-- lines at once, so the tick never lies about lines
+-- saved while it was on.
+function E.SetSaveWhispers(on)
+  local db = E.DB()
+  db.saveWhispers = on and true or false
+  if not db.saveWhispers and E.PurgeStoredWhispers then
+    E.PurgeStoredWhispers()
+  end
+  if E.RefreshPanel then E.RefreshPanel() end
+  if E.RefreshBroker then E.RefreshBroker() end
+end
+
+-- Clear saved history for THIS character only. The panel
+-- confirm gate is the only caller and passes true; any
+-- other call is refused (suite row 11).
+function E.ClearHistory(confirmed)
+  if confirmed ~= true then return false end
+  local key = E.CharacterKey()
+  if not key then return false end
+  E.DB().history[key] = nil
+  E.Log("history cleared for " .. key)
+  if E.RefreshPanel then E.RefreshPanel() end
+  if E.RefreshBroker then E.RefreshBroker() end
+  return true
+end
+
+local ev = CreateFrame("Frame")
+local function SafeRegister(event)
+  pcall(ev.RegisterEvent, ev, event)
+end
+SafeRegister("PLAYER_LOGIN")
+ev:SetScript("OnEvent", function(_, event)
+  if event == "PLAYER_LOGIN" then
+    E.DB()
+    if E.InitMinimap then E.InitMinimap() end
+    if E.InitBroker then E.InitBroker() end
+  end
+end)
+
+SLASH_IECHO1 = "/iecho"
+SlashCmdList.IECHO = function(msg)
+  msg = (msg or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+  if msg == "help" then
+    E.Print("/iecho opens the panel. Your last "
+      .. E.KEEP_LINES .. " lines per tab come back, "
+      .. "in colour, after a reload or relog.")
+  else
+    if E.TogglePanel then E.TogglePanel() end
+  end
+end

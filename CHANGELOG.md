@@ -1,0 +1,14 @@
+# Changelog
+
+## 0.1.0 (2026-12-26, unpublished first build)
+
+- First build. Coloured in-window restore of the last 250 lines per
+  permanent chat tab after /reload and relog, gold divider under the
+  restored lines.
+- Whispers saved by default with one tick to exclude them (turning it off
+  purges stored whispers); Battle.net whispers never saved.
+- 7-day expiry, per-character storage, combat log untouched.
+- Stands down for ChatMate and Chattynator with one chat line per login
+  naming the other addon; identical words in panel and tooltip.
+- Family panel (Settings / What's New / About), minimap and Titan buttons
+  with mirror menus and tooltips, /iecho slash command.
