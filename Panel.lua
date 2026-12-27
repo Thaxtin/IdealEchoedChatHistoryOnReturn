@@ -103,6 +103,12 @@ local function ConfirmClearHistory()
     local bCenter = BannerSlice(0.125, 0.875)
     bCenter:SetPoint("TOPLEFT", bLeft, "TOPRIGHT", 0, 0)
     bCenter:SetPoint("TOPRIGHT", bRight, "TOPLEFT", 0, 0)
+    -- Addon's own icon centred on the banner plate,
+    -- IMOB/IDATA popup shape (Thaxtin, 2026-12-26).
+    local icon = f:CreateTexture(nil, "OVERLAY")
+    icon:SetTexture(E.BUTTON_ICON)
+    icon:SetSize(36, 36)
+    icon:SetPoint("TOP", f, "TOP", 0, -10)
     local text = f:CreateFontString(nil, "OVERLAY",
       "GameFontNormal")
     text:SetPoint("TOPLEFT", f, "TOPLEFT", 36, -62)

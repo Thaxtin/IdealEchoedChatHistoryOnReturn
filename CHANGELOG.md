@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.14 (2026-12-26, unpublished)
+
+- Clear-history confirm popup carries the IECHO bubble
+  icon centred on its banner, IMOB/IDATA popup shape.
+- Tooltip breakdown grammar: "1 line", not "1 lines".
+
 ## 0.1.13 (2026-12-26, unpublished)
 
 - Titan tooltip breaks the held-lines count down per tab,

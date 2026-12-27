@@ -233,7 +233,8 @@ function E.SavedBreakdown()
       if type(tab) == "table"
         and type(tab.lines) == "table" then
         out[#out + 1] = (tab.name or ("Chat " .. id))
-          .. ": " .. #tab.lines .. " lines"
+          .. ": " .. #tab.lines
+          .. (#tab.lines == 1 and " line" or " lines")
       end
     end
   end
@@ -243,7 +244,8 @@ function E.SavedBreakdown()
         and type(tab.lines) == "table" then
         out[#out + 1] = "Whisper: "
           .. tostring(tab.target) .. ": "
-          .. #tab.lines .. " lines"
+          .. #tab.lines
+          .. (#tab.lines == 1 and " line" or " lines")
       end
     end
   end
