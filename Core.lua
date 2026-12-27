@@ -158,6 +158,32 @@ function E.SetSaveWhispers(on)
   if E.RefreshBroker then E.RefreshBroker() end
 end
 
+-- Per-tab save tick (Thaxtin 2026-12-26): every tab
+-- defaults on; turning one off stops recording it and
+-- drops its stored history at once.
+function E.SetTabSave(name, on)
+  if type(name) ~= "string" or name == "" then return end
+  local db = E.DB()
+  if type(db.tabSaveOff) ~= "table" then
+    db.tabSaveOff = {}
+  end
+  db.tabSaveOff[name] = (not on) and true or nil
+  if not on then
+    for _, charHist in pairs(db.history) do
+      if type(charHist) == "table"
+        and type(charHist.tabs) == "table" then
+        for id, tab in pairs(charHist.tabs) do
+          if type(tab) == "table" and tab.name == name then
+            charHist.tabs[id] = nil
+          end
+        end
+      end
+    end
+  end
+  if E.RefreshPanel then E.RefreshPanel() end
+  if E.RefreshBroker then E.RefreshBroker() end
+end
+
 -- Clear saved history for THIS character only. The panel
 -- confirm gate is the only caller and passes true; any
 -- other call is refused (suite row 11).

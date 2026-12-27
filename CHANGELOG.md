@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.10 (2026-12-26, unpublished)
+
+- One tick per chat tab in Settings: choose which tabs get
+  recorded, all on by default, Combat Log never listed.
+  Turning a tab off drops its stored history at once.
+
 ## 0.1.9 (2026-12-26, unpublished)
 
 - Whisper tabs reopen on login/reload with their conversation

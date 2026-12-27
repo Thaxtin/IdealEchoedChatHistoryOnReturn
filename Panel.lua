@@ -13,6 +13,7 @@
 local E = IECHO
 local panel, pages, tabBtns = nil, {}, {}
 local whisperCheck, reopenCheck, minimapCheck, standDownText
+local tabChecks = {}
 
 -- SOP section 7 house kit.
 local HOUSE_EDGE = { 0.85, 0.65, 0.25 }
@@ -258,10 +259,10 @@ local function SectionHead(parent, text, y)
     HOUSE_EDGE[3], 0.35)
 end
 
-local function CheckRow(parent, label, y, onClick)
+local function CheckRow(parent, label, y, onClick, x)
   local check = CreateFrame("CheckButton", nil, parent,
     "UICheckButtonTemplate")
-  check:SetPoint("TOPLEFT", parent, "TOPLEFT", 24, y)
+  check:SetPoint("TOPLEFT", parent, "TOPLEFT", x or 24, y)
   local fs = parent:CreateFontString(nil, "OVERLAY",
     "GameFontNormal")
   fs:SetPoint("LEFT", check, "RIGHT", 4, 0)
@@ -278,6 +279,11 @@ function E.RefreshPanel()
   if reopenCheck then
     reopenCheck:SetChecked(
       E.DB().reopenWhisperTabs ~= false)
+  end
+  local off = E.DB().tabSaveOff
+  for name, check in pairs(tabChecks) do
+    check:SetChecked(not (type(off) == "table"
+      and off[name]))
   end
   if minimapCheck then
     minimapCheck:SetChecked(E.DB().minimapShow ~= false)
@@ -421,9 +427,40 @@ local function BuildPanel()
       E.DB().reopenWhisperTabs =
         self:GetChecked() and true or false
     end)
+  -- One tick per chat tab the player actually has
+  -- (Thaxtin 2026-12-26), two columns, all on by
+  -- default. Combat Log never appears: never saved.
+  local tabY, tabCol = -86, 0
+  for id = 1, (E.MaxWindows and E.MaxWindows() or 10) do
+    local frame = E.ChatWindowUsable
+      and E.ChatWindowUsable(id)
+    if frame then
+      local name = E.ChatWindowName(id, frame)
+      if name and not tabChecks[name] then
+        local check = CheckRow(settings,
+          'Save "' .. name .. '" tab', tabY,
+          function(self)
+            E.SetTabSave(name,
+              self:GetChecked() and true or false)
+          end, tabCol == 0 and 24 or 284)
+        tabChecks[name] = check
+        tabCol = tabCol + 1
+        if tabCol > 1 then
+          tabCol = 0
+          tabY = tabY - 28
+        end
+      end
+    end
+  end
+  if tabCol == 1 then tabY = tabY - 28 end
+  -- Many tabs: panel grows rather than squeeze.
+  if tabY < -142 then
+    panel:SetSize(560, 450 + (-142 - tabY))
+  end
   local plain = settings:CreateFontString(nil, "OVERLAY",
     "GameFontNormal")
-  plain:SetPoint("TOPLEFT", settings, "TOPLEFT", 28, -90)
+  plain:SetPoint("TOPLEFT", settings, "TOPLEFT", 28,
+    tabY - 4)
   plain:SetWidth(484)
   plain:SetJustifyH("LEFT")
   plain:SetTextColor(0.92, 0.90, 0.84)
@@ -434,20 +471,20 @@ local function BuildPanel()
   local clearBtn = HouseButton(settings,
     "Clear saved history", 180, 24)
   clearBtn:SetPoint("TOPLEFT", settings, "TOPLEFT",
-    28, -140)
+    28, tabY - 54)
   clearBtn:SetScript("OnClick", ConfirmClearHistory)
   standDownText = settings:CreateFontString(nil,
     "OVERLAY", "GameFontNormal")
   standDownText:SetPoint("TOPLEFT", settings, "TOPLEFT",
-    28, -180)
+    28, tabY - 94)
   standDownText:SetWidth(484)
   standDownText:SetJustifyH("LEFT")
   standDownText:SetTextColor(1, 0.87, 0.60)
   standDownText:Hide()
 
-  SectionHead(settings, "GENERAL", -216)
+  SectionHead(settings, "GENERAL", tabY - 130)
   minimapCheck = CheckRow(settings,
-    "Show the minimap button", -240, function(self)
+    "Show the minimap button", tabY - 154, function(self)
       E.DB().minimapShow =
         self:GetChecked() and true or false
       if E.ApplyMinimapVisibility then

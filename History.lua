@@ -170,12 +170,14 @@ function E.Snapshot()
   local tabs = {}
   for id = 1, MaxWindows() do
     local frame = E.ChatWindowUsable(id)
-    if frame then
+    local tabName = frame and E.ChatWindowName(id, frame)
+    if frame and not (type(db.tabSaveOff) == "table"
+      and tabName and db.tabSaveOff[tabName]) then
       local lines = E.CollectLines(frame, E.KEEP_LINES,
         { whispers = db.saveWhispers })
       if #lines > 0 then
         tabs[id] = {
-          name = E.ChatWindowName(id, frame),
+          name = tabName,
           lines = lines,
         }
       end
