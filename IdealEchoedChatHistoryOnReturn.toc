@@ -11,3 +11,7 @@ History.lua
 Panel.lua
 Minimap.lua
 Titan.lua
+
+## X-Curse-Project-ID: 1907783
+## X-Wago-ID: 4N2nbaNL
+## X-WoWI-ID: 27438
