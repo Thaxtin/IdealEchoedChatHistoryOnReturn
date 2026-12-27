@@ -13,7 +13,8 @@
 local E = IECHO
 local panel, pages, tabBtns = nil, {}, {}
 local whisperCheck, reopenCheck, minimapCheck, standDownText
-local tabChecks = {}
+local tabDropBtn, tabSaveCheck, tabMenu
+local selectedTab = nil
 
 -- SOP section 7 house kit.
 local HOUSE_EDGE = { 0.85, 0.65, 0.25 }
@@ -280,10 +281,13 @@ function E.RefreshPanel()
     reopenCheck:SetChecked(
       E.DB().reopenWhisperTabs ~= false)
   end
-  local off = E.DB().tabSaveOff
-  for name, check in pairs(tabChecks) do
-    check:SetChecked(not (type(off) == "table"
-      and off[name]))
+  if tabDropBtn and selectedTab then
+    tabDropBtn.label:SetText(selectedTab .. "  v")
+  end
+  if tabSaveCheck and selectedTab then
+    local off = E.DB().tabSaveOff
+    tabSaveCheck:SetChecked(not (type(off) == "table"
+      and off[selectedTab]))
   end
   if minimapCheck then
     minimapCheck:SetChecked(E.DB().minimapShow ~= false)
@@ -427,36 +431,86 @@ local function BuildPanel()
       E.DB().reopenWhisperTabs =
         self:GetChecked() and true or false
     end)
-  -- One tick per chat tab the player actually has
-  -- (Thaxtin 2026-12-26), two columns, all on by
-  -- default. Combat Log never appears: never saved.
-  local tabY, tabCol = -86, 0
-  for id = 1, (E.MaxWindows and E.MaxWindows() or 10) do
-    local frame = E.ChatWindowUsable
-      and E.ChatWindowUsable(id)
-    if frame then
-      local name = E.ChatWindowName(id, frame)
-      if name and not tabChecks[name] then
-        local check = CheckRow(settings,
-          'Save "' .. name .. '" tab', tabY,
-          function(self)
-            E.SetTabSave(name,
-              self:GetChecked() and true or false)
-          end, tabCol == 0 and 24 or 284)
-        tabChecks[name] = check
-        tabCol = tabCol + 1
-        if tabCol > 1 then
-          tabCol = 0
-          tabY = tabY - 28
+  -- Per-tab save choice (Thaxtin 2026-12-26): an
+  -- ever-changing dropdown of the player's current
+  -- tabs plus one tick, so an insane tab count never
+  -- grows the panel. All tabs on by default; Combat
+  -- Log never listed, never saved.
+  local tabY = -142
+  local function CurrentTabs()
+    local names, seen = {}, {}
+    for id = 1, (E.MaxWindows and E.MaxWindows() or 10) do
+      local frame = E.ChatWindowUsable
+        and E.ChatWindowUsable(id)
+      if frame then
+        local name = E.ChatWindowName(id, frame)
+        if name and not seen[name] then
+          seen[name] = true
+          names[#names + 1] = name
         end
       end
     end
+    return names
   end
-  if tabCol == 1 then tabY = tabY - 28 end
-  -- Many tabs: panel grows rather than squeeze.
-  if tabY < -142 then
-    panel:SetSize(560, 450 + (-142 - tabY))
-  end
+  local firstTabs = CurrentTabs()
+  selectedTab = firstTabs[1]
+  local dropLabel = settings:CreateFontString(nil,
+    "OVERLAY", "GameFontNormal")
+  dropLabel:SetPoint("TOPLEFT", settings, "TOPLEFT",
+    28, -90)
+  dropLabel:SetText("Record this tab:")
+  dropLabel:SetTextColor(0.92, 0.90, 0.84)
+  tabDropBtn = HouseButton(settings,
+    (selectedTab or "No tabs") .. "  v", 200, 24)
+  tabDropBtn:SetPoint("TOPLEFT", settings, "TOPLEFT",
+    150, -86)
+  tabSaveCheck = CheckRow(settings, "Save it", -86,
+    function(self)
+      if selectedTab then
+        E.SetTabSave(selectedTab,
+          self:GetChecked() and true or false)
+      end
+    end, 370)
+  tabMenu = CreateFrame("Frame", nil, settings,
+    "BackdropTemplate")
+  HouseBackdrop(tabMenu, 0.10, 0.08, 0.08)
+  tabMenu:SetPoint("TOPLEFT", tabDropBtn, "BOTTOMLEFT",
+    0, -2)
+  tabMenu:SetFrameStrata("DIALOG")
+  tabMenu:Hide()
+  local menuRows = {}
+  tabDropBtn:SetScript("OnClick", function()
+    if tabMenu:IsShown() then
+      tabMenu:Hide()
+      return
+    end
+    -- Rebuilt every open: tabs come and go.
+    local names = CurrentTabs()
+    local off = E.DB().tabSaveOff
+    for i, name in ipairs(names) do
+      local row = menuRows[i]
+      if not row then
+        row = HouseButton(tabMenu, "", 200, 22)
+        menuRows[i] = row
+      end
+      row:SetPoint("TOPLEFT", tabMenu, "TOPLEFT",
+        2, -2 - (i - 1) * 23)
+      local mark = (type(off) == "table" and off[name])
+        and "  (off)" or ""
+      row.label:SetText(name .. mark)
+      row:SetScript("OnClick", function()
+        selectedTab = name
+        tabMenu:Hide()
+        E.RefreshPanel()
+      end)
+      row:Show()
+    end
+    for i = #names + 1, #menuRows do
+      menuRows[i]:Hide()
+    end
+    tabMenu:SetSize(204, #names * 23 + 4)
+    tabMenu:Show()
+  end)
   local plain = settings:CreateFontString(nil, "OVERLAY",
     "GameFontNormal")
   plain:SetPoint("TOPLEFT", settings, "TOPLEFT", 28,

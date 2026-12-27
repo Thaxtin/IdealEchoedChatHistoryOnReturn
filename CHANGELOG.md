@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.11 (2026-12-26, unpublished)
+
+- Per-tab choice is now an ever-changing dropdown of your
+  current tabs plus one Save it tick, so any tab count
+  fits the same panel.
+
 ## 0.1.10 (2026-12-26, unpublished)
 
 - One tick per chat tab in Settings: choose which tabs get
