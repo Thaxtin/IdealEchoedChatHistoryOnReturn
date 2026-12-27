@@ -201,6 +201,9 @@ function E.ClearHistory(confirmed)
   local key = E.CharacterKey()
   if not key then return false end
   E.DB().history[key] = nil
+  if E.MarkClearedBoundary then
+    E.MarkClearedBoundary()
+  end
   E.Log("history cleared for " .. key)
   if E.RefreshPanel then E.RefreshPanel() end
   if E.RefreshBroker then E.RefreshBroker() end

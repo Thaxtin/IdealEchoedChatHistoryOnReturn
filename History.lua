@@ -36,6 +36,38 @@ local NEVER_SAVE = {
   [E.MARK_STANDDOWN] = true,
 }
 
+-- Clear boundary (Thaxtin live catch 2026-12-26):
+-- clearing stored history alone resurrected on reload,
+-- because the snapshot re-saved lines still sitting in
+-- the live windows. At clear time we note each window's
+-- message count; snapshots afterwards keep only lines
+-- that arrived after the clear.
+local clearedBoundary = {}
+function E.MarkClearedBoundary()
+  clearedBoundary = {}
+  local function mark(frame)
+    if frame and type(frame.GetNumMessages) == "function" then
+      local ok, n = pcall(frame.GetNumMessages, frame)
+      if ok and type(n) == "number"
+        and not E.IsSecret(n) then
+        clearedBoundary[frame] = n
+      end
+    end
+  end
+  for id = 1, E.MaxWindows() do
+    mark(E.ChatWindowUsable(id))
+  end
+  if type(CHAT_FRAMES) == "table" then
+    for _, name in ipairs(CHAT_FRAMES) do
+      local frame = _G[name]
+      if frame and frame.isTemporary then mark(frame) end
+    end
+  end
+end
+function E._ClearBoundaryForTest()
+  clearedBoundary = {}
+end
+
 local function MaxWindows()
   local constants = Constants and Constants.ChatFrameConstants
   return (constants and constants.MaxChatWindows)
@@ -121,7 +153,8 @@ function E.CollectLines(frame, max, opts)
     or E.IsSecret(count) then
     return lines
   end
-  for index = count, 1, -1 do
+  local floor = (opts.afterIndex or 0) + 1
+  for index = count, floor, -1 do
     if #lines >= max then break end
     local got, text, r, g, b, _, _, _, event =
       pcall(frame.GetMessageInfo, frame, index)
@@ -174,7 +207,8 @@ function E.Snapshot()
     if frame and not (type(db.tabSaveOff) == "table"
       and tabName and db.tabSaveOff[tabName]) then
       local lines = E.CollectLines(frame, E.KEEP_LINES,
-        { whispers = db.saveWhispers })
+        { whispers = db.saveWhispers,
+          afterIndex = clearedBoundary[frame] })
       if #lines > 0 then
         tabs[id] = {
           name = tabName,
@@ -201,7 +235,8 @@ function E.Snapshot()
           and db.tabSaveOff["W:" .. frame.chatTarget])
         and #whisperTabs < 5 then
         local lines = E.CollectLines(frame,
-          E.KEEP_LINES, { whispers = true })
+          E.KEEP_LINES, { whispers = true,
+            afterIndex = clearedBoundary[frame] })
         if #lines > 0 then
           whisperTabs[#whisperTabs + 1] = {
             target = frame.chatTarget,
@@ -372,6 +407,7 @@ local standDownPrinted = false
 function E._ResetSessionGuards()
   restoredThisSession = false
   standDownPrinted = false
+  clearedBoundary = {}
 end
 
 local function RestoreTab(frame, saved, saveWhispers)

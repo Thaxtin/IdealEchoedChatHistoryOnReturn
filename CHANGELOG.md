@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.15 (2026-12-26, unpublished)
+
+- Clear saved history now sticks: lines already in
+  your windows at clear time never re-save on the next
+  reload; only chat after the clear is kept.
+
 ## 0.1.14 (2026-12-26, unpublished)
 
 - Clear-history confirm popup carries the IECHO bubble
