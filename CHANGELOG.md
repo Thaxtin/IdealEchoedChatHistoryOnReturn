@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.9 (2026-12-26, unpublished)
+
+- Whisper tabs reopen on login/reload with their conversation
+  restored (up to five, Battle.net never). New panel tick
+  "Reopen whisper tabs", on by default; Save whispers off
+  also stops it.
+
 ## 0.1.8 (2026-12-26, unpublished)
 
 - Icon recoloured ice blue on deep navy (Thaxtin pick from

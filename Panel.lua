@@ -12,7 +12,7 @@
 
 local E = IECHO
 local panel, pages, tabBtns = nil, {}, {}
-local whisperCheck, minimapCheck, standDownText
+local whisperCheck, reopenCheck, minimapCheck, standDownText
 
 -- SOP section 7 house kit.
 local HOUSE_EDGE = { 0.85, 0.65, 0.25 }
@@ -275,6 +275,10 @@ function E.RefreshPanel()
   if whisperCheck then
     whisperCheck:SetChecked(E.DB().saveWhispers == true)
   end
+  if reopenCheck then
+    reopenCheck:SetChecked(
+      E.DB().reopenWhisperTabs ~= false)
+  end
   if minimapCheck then
     minimapCheck:SetChecked(E.DB().minimapShow ~= false)
   end
@@ -412,9 +416,14 @@ local function BuildPanel()
       E.SetSaveWhispers(
         self:GetChecked() and true or false)
     end)
+  reopenCheck = CheckRow(settings,
+    "Reopen whisper tabs", -58, function(self)
+      E.DB().reopenWhisperTabs =
+        self:GetChecked() and true or false
+    end)
   local plain = settings:CreateFontString(nil, "OVERLAY",
     "GameFontNormal")
-  plain:SetPoint("TOPLEFT", settings, "TOPLEFT", 28, -62)
+  plain:SetPoint("TOPLEFT", settings, "TOPLEFT", 28, -90)
   plain:SetWidth(484)
   plain:SetJustifyH("LEFT")
   plain:SetTextColor(0.92, 0.90, 0.84)
@@ -425,12 +434,12 @@ local function BuildPanel()
   local clearBtn = HouseButton(settings,
     "Clear saved history", 180, 24)
   clearBtn:SetPoint("TOPLEFT", settings, "TOPLEFT",
-    28, -112)
+    28, -140)
   clearBtn:SetScript("OnClick", ConfirmClearHistory)
   standDownText = settings:CreateFontString(nil,
     "OVERLAY", "GameFontNormal")
   standDownText:SetPoint("TOPLEFT", settings, "TOPLEFT",
-    28, -152)
+    28, -180)
   standDownText:SetWidth(484)
   standDownText:SetJustifyH("LEFT")
   standDownText:SetTextColor(1, 0.87, 0.60)

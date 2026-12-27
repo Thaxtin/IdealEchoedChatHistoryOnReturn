@@ -181,7 +181,34 @@ function E.Snapshot()
       end
     end
   end
-  db.history[key] = { savedAt = time(), tabs = tabs }
+  -- Open whisper tabs (Thaxtin 2026-12-26): remembered
+  -- only while both ticks are on, capped at five,
+  -- Battle.net tabs never. Closed tabs are simply not
+  -- here, so they stay closed.
+  local whisperTabs = {}
+  if db.saveWhispers and db.reopenWhisperTabs
+    and type(CHAT_FRAMES) == "table" then
+    for _, name in ipairs(CHAT_FRAMES) do
+      local frame = _G[name]
+      if frame and frame.isTemporary and frame.inUse
+        and frame.chatType == "WHISPER"
+        and type(frame.chatTarget) == "string"
+        and frame.chatTarget ~= ""
+        and not E.IsSecret(frame.chatTarget)
+        and #whisperTabs < 5 then
+        local lines = E.CollectLines(frame,
+          E.KEEP_LINES, { whispers = true })
+        if #lines > 0 then
+          whisperTabs[#whisperTabs + 1] = {
+            target = frame.chatTarget,
+            lines = lines,
+          }
+        end
+      end
+    end
+  end
+  db.history[key] = { savedAt = time(), tabs = tabs,
+    whisperTabs = whisperTabs }
   return true
 end
 
@@ -198,6 +225,14 @@ function E.SavedLineCount()
       n = n + #tab.lines
     end
   end
+  if type(charHist.whisperTabs) == "table" then
+    for _, tab in ipairs(charHist.whisperTabs) do
+      if type(tab) == "table"
+        and type(tab.lines) == "table" then
+        n = n + #tab.lines
+      end
+    end
+  end
   return n
 end
 
@@ -207,6 +242,9 @@ end
 function E.PurgeStoredWhispers()
   local db = E.DB()
   for _, charHist in pairs(db.history) do
+    if type(charHist) == "table" then
+      charHist.whisperTabs = nil
+    end
     if type(charHist) == "table"
       and type(charHist.tabs) == "table" then
       for _, tab in pairs(charHist.tabs) do
@@ -394,6 +432,45 @@ function E.Restore()
         }
         total = total + RestoreTab(frame, tabSaved,
           db.saveWhispers)
+      end
+    end
+  end
+  -- Reopen saved whisper tabs through Blizzard's own
+  -- door, no source frame (nothing stripped from
+  -- General), never stealing the selected tab. Both
+  -- ticks gate it; a tab already open is reused.
+  if db.saveWhispers and db.reopenWhisperTabs
+    and type(charHist.whisperTabs) == "table" then
+    for _, saved in ipairs(charHist.whisperTabs) do
+      if type(saved) == "table"
+        and type(saved.target) == "string"
+        and type(saved.lines) == "table" then
+        local frame = nil
+        if type(CHAT_FRAMES) == "table" then
+          for _, name in ipairs(CHAT_FRAMES) do
+            local f = _G[name]
+            if f and f.isTemporary and f.inUse
+              and f.chatType == "WHISPER"
+              and f.chatTarget == saved.target then
+              frame = f
+              break
+            end
+          end
+        end
+        if not frame
+          and type(FCF_OpenTemporaryWindow) == "function" then
+          local ok, opened = pcall(
+            FCF_OpenTemporaryWindow, "WHISPER",
+            saved.target, nil, false)
+          if ok then frame = opened end
+        end
+        if frame then
+          E.RaiseMaxLines(frame)
+          total = total + RestoreTab(frame, {
+            savedAt = charHist.savedAt,
+            lines = saved.lines,
+          }, true)
+        end
       end
     end
   end

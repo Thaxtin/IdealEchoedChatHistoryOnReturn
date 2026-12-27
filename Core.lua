@@ -53,6 +53,7 @@ end
 -- whisper tick and the minimap button.
 local DEFAULTS = {
   saveWhispers = true,
+  reopenWhisperTabs = true,
   minimapShow = true,
   minimapAngle = 200,
 }
