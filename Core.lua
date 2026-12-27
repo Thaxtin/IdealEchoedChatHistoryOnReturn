@@ -14,7 +14,8 @@ E.FULL_NAME = "Ideal Echoed Chat History, On Return"
 E.ADDON_FOLDER = "IdealEchoedChatHistoryOnReturn"
 E.HOOK = "/reload — You mean your chat didn't get the memo?"
 E.SUBTITLE = "Your chat, back in colour after a reload."
-E.BUTTON_ICON = "Interface\\Icons\\Ability_Hunter_BeastCall"
+E.BUTTON_ICON = "Interface\\AddOns\\"
+  .. "IdealEchoedChatHistoryOnReturn\\IECHOBubble"
 E.KEEP_LINES = 250
 E.EXPIRY_SECONDS = 7 * 24 * 60 * 60
 E.MIN_MAX_LINES = 512

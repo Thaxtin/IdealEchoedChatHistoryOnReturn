@@ -54,14 +54,13 @@ function E.InitMinimap()
   bg:SetSize(23, 23)
   bg:SetPoint("CENTER", button, "CENTER", 0, 0)
   local icon = button:CreateTexture(nil, "ARTWORK")
-  -- 20x20 = IRS square-icon geometry. 23 is IDATA's size for
-  -- round-masked custom art; a square game icon at 23 touches
-  -- the ring (live catch 2026-12-26, whistle).
-  icon:SetSize(20, 20)
+  -- Custom round-masked disc (gold speech bubble + echo
+  -- arcs, drawn centred; Thaxtin pick 2026-12-26 over the
+  -- off-centre stock whistle): SOP section 22 round art =
+  -- 23x23, no texcoord crop.
+  icon:SetSize(23, 23)
   icon:SetPoint("CENTER", button, "CENTER", 0, 0)
   icon:SetTexture(E.BUTTON_ICON)
-  -- Stock square icon cropped to the round rim.
-  icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 
   button:SetHighlightTexture(
     "Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")

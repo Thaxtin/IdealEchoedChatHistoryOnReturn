@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.7 (2026-12-26, unpublished)
+
+- New custom minimap/Titan icon: gold speech bubble with echo
+  arcs on a dark disc, drawn centred. The stock whistle sat
+  off-centre in its square no matter the size.
+
 ## 0.1.6 (2026-12-26, unpublished)
 
 - Titan readout text now actually shows: Titan keeps its own
