@@ -589,8 +589,7 @@ local function BuildPanel()
     fs:SetWidth(484)
     fs:SetJustifyH("LEFT")
     fs:SetTextColor(0.92, 0.90, 0.84)
-    fs:SetText("Not published yet. This page starts "
-      .. "at publish.")
+    fs:SetText("First published release.\n\nYour chat, back in colour after a reload or relog, whisper tabs included.")
     wn.child:SetSize(484, 60)
   end
 

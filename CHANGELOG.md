@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0 (first published release)
+
+- Coloured chat restore after reload and relog, gold divider,
+  whisper tabs reopen, per-tab recording control, Titan line
+  count with per-tab breakdown, Clear that sticks.
+
 ## 0.1.15 (2026-12-26, unpublished)
 
 - Clear saved history now sticks: lines already in
