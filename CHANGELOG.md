@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.8 (2026-12-26, unpublished)
+
+- Icon recoloured ice blue on deep navy (Thaxtin pick from
+  six colourways; in-game icons stay distinct per addon).
+
 ## 0.1.7 (2026-12-26, unpublished)
 
 - New custom minimap/Titan icon: gold speech bubble with echo
