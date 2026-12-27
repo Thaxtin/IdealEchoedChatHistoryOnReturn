@@ -676,7 +676,8 @@ local function BuildPanel()
     -- CurseForge address when the listing is created;
     -- pointer + gold box then render between the open
     -- line and the licence. Never invent an address.
-    local OWN_CURSEFORGE_ADDRESS = nil
+    local OWN_CURSEFORGE_ADDRESS =
+    "https://www.curseforge.com/wow/addons/ideal-echoed-chat-history-on-return-iecho"
     if OWN_CURSEFORGE_ADDRESS then
       Block("For full instructions, questions, or to "
         .. "report a problem, see this addon's page "
