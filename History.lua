@@ -197,6 +197,8 @@ function E.Snapshot()
         and type(frame.chatTarget) == "string"
         and frame.chatTarget ~= ""
         and not E.IsSecret(frame.chatTarget)
+        and not (type(db.tabSaveOff) == "table"
+          and db.tabSaveOff["W:" .. frame.chatTarget])
         and #whisperTabs < 5 then
         local lines = E.CollectLines(frame,
           E.KEEP_LINES, { whispers = true })

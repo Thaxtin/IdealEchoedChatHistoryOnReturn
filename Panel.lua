@@ -282,12 +282,12 @@ function E.RefreshPanel()
       E.DB().reopenWhisperTabs ~= false)
   end
   if tabDropBtn and selectedTab then
-    tabDropBtn.label:SetText(selectedTab .. "  v")
+    tabDropBtn.label:SetText(selectedTab.label .. "  v")
   end
   if tabSaveCheck and selectedTab then
     local off = E.DB().tabSaveOff
     tabSaveCheck:SetChecked(not (type(off) == "table"
-      and off[selectedTab]))
+      and off[selectedTab.key]))
   end
   if minimapCheck then
     minimapCheck:SetChecked(E.DB().minimapShow ~= false)
@@ -438,7 +438,7 @@ local function BuildPanel()
   -- Log never listed, never saved.
   local tabY = -142
   local function CurrentTabs()
-    local names, seen = {}, {}
+    local entries, seen = {}, {}
     for id = 1, (E.MaxWindows and E.MaxWindows() or 10) do
       local frame = E.ChatWindowUsable
         and E.ChatWindowUsable(id)
@@ -446,11 +446,34 @@ local function BuildPanel()
         local name = E.ChatWindowName(id, frame)
         if name and not seen[name] then
           seen[name] = true
-          names[#names + 1] = name
+          entries[#entries + 1] =
+            { label = name, key = name }
         end
       end
     end
-    return names
+    -- Open whisper tabs ride the same dropdown
+    -- (Thaxtin catch 2026-12-26: new whisper tab was
+    -- missing from the list).
+    if type(CHAT_FRAMES) == "table" then
+      for _, frameName in ipairs(CHAT_FRAMES) do
+        local frame = _G[frameName]
+        if frame and frame.isTemporary and frame.inUse
+          and frame.chatType == "WHISPER"
+          and type(frame.chatTarget) == "string"
+          and frame.chatTarget ~= ""
+          and not E.IsSecret(frame.chatTarget) then
+          local key = "W:" .. frame.chatTarget
+          if not seen[key] then
+            seen[key] = true
+            entries[#entries + 1] = {
+              label = "Whisper: " .. frame.chatTarget,
+              key = key,
+            }
+          end
+        end
+      end
+    end
+    return entries
   end
   local firstTabs = CurrentTabs()
   selectedTab = firstTabs[1]
@@ -461,13 +484,14 @@ local function BuildPanel()
   dropLabel:SetText("Record this tab:")
   dropLabel:SetTextColor(0.92, 0.90, 0.84)
   tabDropBtn = HouseButton(settings,
-    (selectedTab or "No tabs") .. "  v", 200, 24)
+    ((selectedTab and selectedTab.label) or "No tabs")
+      .. "  v", 200, 24)
   tabDropBtn:SetPoint("TOPLEFT", settings, "TOPLEFT",
     150, -86)
   tabSaveCheck = CheckRow(settings, "Save it", -86,
     function(self)
       if selectedTab then
-        E.SetTabSave(selectedTab,
+        E.SetTabSave(selectedTab.key,
           self:GetChecked() and true or false)
       end
     end, 370)
@@ -487,7 +511,8 @@ local function BuildPanel()
     -- Rebuilt every open: tabs come and go.
     local names = CurrentTabs()
     local off = E.DB().tabSaveOff
-    for i, name in ipairs(names) do
+    for i, entry in ipairs(names) do
+      local name = entry.label
       local row = menuRows[i]
       if not row then
         row = HouseButton(tabMenu, "", 200, 22)
@@ -495,11 +520,11 @@ local function BuildPanel()
       end
       row:SetPoint("TOPLEFT", tabMenu, "TOPLEFT",
         2, -2 - (i - 1) * 23)
-      local mark = (type(off) == "table" and off[name])
-        and "  (off)" or ""
+      local mark = (type(off) == "table"
+        and off[entry.key]) and "  (off)" or ""
       row.label:SetText(name .. mark)
       row:SetScript("OnClick", function()
-        selectedTab = name
+        selectedTab = entry
         tabMenu:Hide()
         E.RefreshPanel()
       end)

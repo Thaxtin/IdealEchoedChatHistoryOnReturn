@@ -23,5 +23,5 @@ while the Save whispers tick is on. Lines the game flags secret (instances,
 dungeons, PvP) cannot be read by any addon and will not restore. A crash
 loses that session's chat.
 
-Status: 0.1.11, first build, not published. MIT License — Copyright (c) 2026
+Status: 0.1.12, first build, not published. MIT License — Copyright (c) 2026
 Thaxtin.

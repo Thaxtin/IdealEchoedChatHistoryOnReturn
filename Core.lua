@@ -177,6 +177,15 @@ function E.SetTabSave(name, on)
             charHist.tabs[id] = nil
           end
         end
+        if type(charHist.whisperTabs) == "table" then
+          for i = #charHist.whisperTabs, 1, -1 do
+            local tab = charHist.whisperTabs[i]
+            if type(tab) == "table"
+              and ("W:" .. tostring(tab.target)) == name then
+              table.remove(charHist.whisperTabs, i)
+            end
+          end
+        end
       end
     end
   end

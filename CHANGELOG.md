@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.12 (2026-12-26, unpublished)
+
+- Open whisper tabs now appear in the Record this tab
+  dropdown as "Whisper: <name>", with their own Save it
+  choice per person.
+
 ## 0.1.11 (2026-12-26, unpublished)
 
 - Per-tab choice is now an ever-changing dropdown of your
