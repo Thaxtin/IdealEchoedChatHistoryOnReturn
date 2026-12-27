@@ -272,8 +272,11 @@ function E.DividerText(savedAt, frame)
     local dashW = MeasureWidth(frame, "—")
     if ok and type(frameW) == "number" and coreW
       and dashW then
-      -- 28px margin: frame insets + scrollbar + slack.
-      local spare = frameW - 28 - coreW
+      -- 6px slack only: the 28px margin left the line
+      -- visibly short of the right edge (live catch
+      -- 2026-12-26). Frame width already excludes the
+      -- scrollbar side in practice.
+      local spare = frameW - 6 - coreW
       dashes = math.floor(spare / (2 * dashW))
       if dashes < 1 then dashes = 1 end
       if dashes > 60 then dashes = 60 end

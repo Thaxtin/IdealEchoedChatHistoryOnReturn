@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.5 (2026-12-26, unpublished)
+
+- Gold divider now truly fills the chat window width (safety
+  margin cut; it was stopping short of the right edge).
+- Minimap button gains the family highlight (SOP section 22).
+
 ## 0.1.4 (2026-12-26, unpublished)
 
 - Titan readout now shows how many lines are held for this

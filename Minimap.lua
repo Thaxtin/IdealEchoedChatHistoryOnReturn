@@ -63,6 +63,8 @@ function E.InitMinimap()
   -- Stock square icon cropped to the round rim.
   icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 
+  button:SetHighlightTexture(
+    "Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
   local border = button:CreateTexture(nil, "OVERLAY")
   border:SetSize(54, 54)
   border:SetPoint("TOPLEFT", button, "TOPLEFT", 0, 0)
