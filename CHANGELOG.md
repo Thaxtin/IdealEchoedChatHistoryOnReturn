@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 (2026-12-26, unpublished)
+
+- About page family list now includes Ideal Detailed Analysis &
+  Threat Analyzer (IDATA).
+
 ## 0.1.1 (2026-12-26, unpublished)
 
 - The gold divider now fills the chat window's full width, dashes

@@ -566,6 +566,9 @@ local function BuildPanel()
       .. "bags are worth more disenchanted or sold — labelled "
       .. "prices on every bag tooltip, and one click to process "
       .. "them.")
+    Block("|cffffd200Ideal Detailed Analysis & Threat "
+      .. "Analyzer (IDATA)|r — Damage, threat and loot-roll "
+      .. "meters, with threat on every nameplate.")
     Block("What changed in each build: see the What's New tab.")
     child:SetSize(484, y + 6)
   end
