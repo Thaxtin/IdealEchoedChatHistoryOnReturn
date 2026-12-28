@@ -12,7 +12,7 @@
 
 local E = IECHO
 local panel, pages, tabBtns = nil, {}, {}
-local whisperCheck, reopenCheck, minimapCheck, standDownText
+local whisperCheck, reopenCheck, fadeCheck, minimapCheck, standDownText
 local tabDropBtn, tabSaveCheck, tabMenu
 local selectedTab = nil
 
@@ -287,6 +287,10 @@ function E.RefreshPanel()
     reopenCheck:SetChecked(
       E.DB().reopenWhisperTabs ~= false)
   end
+  if fadeCheck then
+    fadeCheck:SetChecked(
+      E.DB().keepLinesLonger ~= false)
+  end
   if tabDropBtn and selectedTab then
     tabDropBtn.label:SetText(selectedTab.label .. "  v")
   end
@@ -425,23 +429,37 @@ local function BuildPanel()
     -8, 40)
   pages.settings = settings
 
-  SectionHead(settings, "CHAT HISTORY", -6)
-  whisperCheck = CheckRow(settings, "Save whispers", -30,
+  SectionHead(settings, "GENERAL", -6)
+  minimapCheck = CheckRow(settings,
+    "Show the minimap button", -30, function(self)
+      E.DB().minimapShow =
+        self:GetChecked() and true or false
+      if E.ApplyMinimapVisibility then
+        E.ApplyMinimapVisibility()
+      end
+    end)
+  SectionHead(settings, "CHAT HISTORY", -64)
+  whisperCheck = CheckRow(settings, "Save whispers", -88,
     function(self)
       E.SetSaveWhispers(
         self:GetChecked() and true or false)
     end)
   reopenCheck = CheckRow(settings,
-    "Reopen whisper tabs", -58, function(self)
+    "Reopen whisper tabs", -114, function(self)
       E.DB().reopenWhisperTabs =
         self:GetChecked() and true or false
+    end)
+  fadeCheck = CheckRow(settings,
+    "Keep chat lines longer", -140, function(self)
+      E.SetKeepLinesLonger(
+        self:GetChecked() and true or false)
     end)
   -- Per-tab save choice (Thaxtin 2026-12-26): an
   -- ever-changing dropdown of the player's current
   -- tabs plus one tick, so an insane tab count never
   -- grows the panel. All tabs on by default; Combat
   -- Log never listed, never saved.
-  local tabY = -142
+  local tabY = -218
   local function CurrentTabs()
     local entries, seen = {}, {}
     for id = 1, (E.MaxWindows and E.MaxWindows() or 10) do
@@ -485,15 +503,15 @@ local function BuildPanel()
   local dropLabel = settings:CreateFontString(nil,
     "OVERLAY", "GameFontNormal")
   dropLabel:SetPoint("TOPLEFT", settings, "TOPLEFT",
-    28, -90)
+    28, -170)
   dropLabel:SetText("Record this tab:")
   dropLabel:SetTextColor(0.92, 0.90, 0.84)
   tabDropBtn = HouseButton(settings,
     ((selectedTab and selectedTab.label) or "No tabs")
       .. "  v", 200, 24)
   tabDropBtn:SetPoint("TOPLEFT", settings, "TOPLEFT",
-    150, -86)
-  tabSaveCheck = CheckRow(settings, "Save it", -86,
+    150, -166)
+  tabSaveCheck = CheckRow(settings, "Save it", -166,
     function(self)
       if selectedTab then
         E.SetTabSave(selectedTab.key,
@@ -555,26 +573,17 @@ local function BuildPanel()
   local clearBtn = HouseButton(settings,
     "Clear saved history", 180, 24)
   clearBtn:SetPoint("TOPLEFT", settings, "TOPLEFT",
-    28, tabY - 54)
+    28, tabY - 44)
   clearBtn:SetScript("OnClick", ConfirmClearHistory)
   standDownText = settings:CreateFontString(nil,
     "OVERLAY", "GameFontNormal")
   standDownText:SetPoint("TOPLEFT", settings, "TOPLEFT",
-    28, tabY - 94)
+    28, tabY - 80)
   standDownText:SetWidth(514)
   standDownText:SetJustifyH("LEFT")
   standDownText:SetTextColor(1, 0.87, 0.60)
   standDownText:Hide()
 
-  SectionHead(settings, "GENERAL", tabY - 130)
-  minimapCheck = CheckRow(settings,
-    "Show the minimap button", tabY - 154, function(self)
-      E.DB().minimapShow =
-        self:GetChecked() and true or false
-      if E.ApplyMinimapVisibility then
-        E.ApplyMinimapVisibility()
-      end
-    end)
 
   -- What's New (SOP section 11): starts at publish.
   -- Pre-publish the page is present with no fake
@@ -584,14 +593,19 @@ local function BuildPanel()
   do
     local fs = wn.child:CreateFontString(nil, "OVERLAY",
       "GameFontNormal")
-    fs:SetPoint("TOPLEFT", 0, 0)
-    fs:SetWidth(514)
+    fs:SetPoint("TOPLEFT", 20, 0)
+    fs:SetWidth(494)
     fs:SetJustifyH("LEFT")
     fs:SetTextColor(0.92, 0.90, 0.84)
     -- Two-tier (SOP section 11): version landmark gold,
     -- body cream. "Published <date>" founding line joins
     -- at listing when the date exists.
     fs:SetText("|cffffd200v" .. E.VERSION .. "|r\n\n"
+      .. "Divider shows AM/PM, and the date when the "
+      .. "restored chat is not from today. New tick: "
+      .. "Keep chat lines longer, so faded lines stop "
+      .. "leaving holes in the window.\n\n"
+      .. "|cffffd200v1.0.0|r\n\n"
       .. "Published December 26, 2026")
     wn.child:SetSize(514, 60)
   end
@@ -611,8 +625,8 @@ local function BuildPanel()
     local function Block(text, font, r, g, b)
       local fs = child:CreateFontString(nil, "OVERLAY",
         font or "GameFontNormal")
-      fs:SetPoint("TOPLEFT", 0, -y)
-      fs:SetWidth(514)
+      fs:SetPoint("TOPLEFT", 20, -y)
+      fs:SetWidth(494)
       fs:SetJustifyH("LEFT")
       fs:SetTextColor(r or 0.92, g or 0.90, b or 0.84)
       fs:SetText(text)
@@ -632,8 +646,8 @@ local function BuildPanel()
     local function GoldBox(address)
       local eb = CreateFrame("EditBox", nil, child,
         "BackdropTemplate")
-      eb:SetPoint("TOPLEFT", 0, -y)
-      eb:SetSize(514, 24)
+      eb:SetPoint("TOPLEFT", 20, -y)
+      eb:SetSize(494, 24)
       HouseBackdrop(eb, 0.04, 0.04, 0.05)
       eb:SetFontObject("GameFontNormal")
       eb:SetTextColor(1, 0.87, 0.60)
@@ -642,6 +656,9 @@ local function BuildPanel()
       eb:SetText(address)
       eb:SetCursorPosition(0)
       eb:SetScript("OnEditFocusGained", function(self)
+        self:HighlightText()
+      end)
+      eb:SetScript("OnMouseUp", function(self)
         self:HighlightText()
       end)
       eb:SetScript("OnTextChanged", function(self)

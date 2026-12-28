@@ -78,12 +78,16 @@ function E.MenuModel()
   return {
     { kind = "whispers", label = "Save whispers",
       selected = E.DB().saveWhispers == true },
+    { kind = "fade", label = "Keep chat lines longer",
+      selected = E.DB().keepLinesLonger == true },
   }
 end
 
 local function MenuAction(entry)
   if entry.kind == "whispers" then
     E.SetSaveWhispers(not E.DB().saveWhispers)
+  elseif entry.kind == "fade" then
+    E.SetKeepLinesLonger(not E.DB().keepLinesLonger)
   end
 end
 E.MenuAction = MenuAction
@@ -215,9 +219,9 @@ end
 function E.RefreshBroker()
   if feedObject then
     local text = LineWord(E.SavedLineCount())
-    feedObject.label = "IECHO"
+    feedObject.label = E.IsTestBuild and "IECHO |cffff0000T|r" or "IECHO"
     feedObject.text = text
-    SyncTitanDisplay("IECHO", text)
+    SyncTitanDisplay(feedObject.label, text)
   end
   FixTitanRegistry()
 end
@@ -251,7 +255,7 @@ function E.InitBroker()
     type = "data source",
     category = "Ideal",
     tocname = E.ADDON_FOLDER,
-    label = "IECHO",
+    label = E.IsTestBuild and "IECHO |cffff0000T|r" or "IECHO",
     text = LineWord(E.SavedLineCount()),
     icon = E.BUTTON_ICON,
     OnClick = function(frame, button)
