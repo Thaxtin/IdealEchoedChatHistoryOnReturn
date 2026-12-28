@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+- Divider: AM/PM always, date when restored chat is not from today.
+- About gold boxes: mouse-up re-selects the address.
+- New tick "Keep chat lines longer" (default on): chat lines stay visible 10 minutes instead of fading at 2 and leaving holes; off restores stock.
+
 ## 1.0.0 (2026-12-26, first published release)
 
 - Coloured chat restore after reload and relog, gold divider,

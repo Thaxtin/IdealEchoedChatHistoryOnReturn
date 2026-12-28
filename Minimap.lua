@@ -71,6 +71,14 @@ function E.InitMinimap()
   border:SetTexture(
     "Interface\\Minimap\\MiniMap-TrackingBorder")
 
+  if E.IsTestBuild then
+    local badge = button:CreateFontString(nil,
+      "OVERLAY", "GameFontNormalLarge")
+    badge:SetPoint("BOTTOMRIGHT", button,
+      "BOTTOMRIGHT", 2, -2)
+    badge:SetText("|cffff0000T|r")
+  end
+
   button:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     local lines = E.TooltipLines({

@@ -34,6 +34,10 @@ local function TocVersion()
   return ""
 end
 E.VERSION = TocVersion()
+-- Test-build tell (SOP section 27): active only while
+-- the toc version carries -T; publish drops the T and
+-- the marker goes dark with it.
+E.IsTestBuild = E.VERSION:sub(-2) == "-T"
 
 -- Secret-value guard (converged peer shape): pcall so a
 -- missing/odd client function can never break a read.
@@ -55,6 +59,7 @@ end
 local DEFAULTS = {
   saveWhispers = true,
   reopenWhisperTabs = true,
+  keepLinesLonger = true,
   minimapShow = true,
   minimapAngle = 200,
 }
@@ -71,6 +76,37 @@ function E.DB()
   if type(db.history) ~= "table" then db.history = {} end
   dbInitializedFor = db
   return db
+end
+
+-- Chat fade (Thaxtin 2026-12-27): stock lines fade
+-- invisible after 120s but keep their space, leaving
+-- holes mid-conversation. Tick on (default) holds
+-- every chat frame at 600s; off restores stock 120s
+-- (Blizzard ChatFrameOverrides.lua:2 SetTimeVisible).
+function E.ApplyFade()
+  local secs = E.DB().keepLinesLonger ~= false
+    and 600 or 120
+  local seen = {}
+  local function Apply(frame)
+    if frame and not seen[frame]
+      and type(frame.SetTimeVisible) == "function" then
+      seen[frame] = true
+      pcall(frame.SetTimeVisible, frame, secs)
+    end
+  end
+  for id = 1, (E.MaxWindows and E.MaxWindows() or 10) do
+    Apply(_G["ChatFrame" .. id])
+  end
+  if type(CHAT_FRAMES) == "table" then
+    for _, name in ipairs(CHAT_FRAMES) do
+      Apply(_G[name])
+    end
+  end
+end
+function E.SetKeepLinesLonger(on)
+  E.DB().keepLinesLonger = on and true or false
+  E.ApplyFade()
+  if E.RefreshPanel then E.RefreshPanel() end
 end
 
 -- Per-character storage key: Name-Realm, spaces stripped

@@ -373,8 +373,19 @@ local function MeasureWidth(frame, text)
 end
 
 function E.DividerText(savedAt, frame)
-  local when = type(savedAt) == "number" and date
-    and date("%H:%M", savedAt)
+  -- 12-hour with AM/PM always; date joins when the
+  -- restore is not from today (Thaxtin, 2026-12-27).
+  local when
+  if type(savedAt) == "number" and date then
+    local clock = date("%I:%M %p", savedAt)
+      :gsub("^0", "")
+    if date("%Y-%j", savedAt) == date("%Y-%j") then
+      when = clock
+    else
+      when = date("%b %d, ", savedAt)
+        :gsub(" 0", " ") .. clock
+    end
+  end
   local core = when
     and (" restored chat above · " .. when .. " ")
     or " restored chat above "
@@ -566,8 +577,16 @@ ev:SetScript("OnEvent", function(_, event, isLogin, isReload)
     -- A moment later, once the game has set its chat
     -- tabs up (ChatMate Forever shape).
     if C_Timer and C_Timer.After then
-      C_Timer.After(0, function() pcall(E.Restore) end)
+      C_Timer.After(0, function()
+        if E.IsTestBuild and DEFAULT_CHAT_FRAME then
+          DEFAULT_CHAT_FRAME:AddMessage(
+            "|cffffd200TEST BUILD RUNNING: IECHO "
+            .. E.VERSION .. "|r")
+        end
+        pcall(E.ApplyFade) pcall(E.Restore)
+      end)
     else
+      pcall(E.ApplyFade)
       pcall(E.Restore)
     end
   end
