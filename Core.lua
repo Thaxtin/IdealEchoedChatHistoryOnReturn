@@ -60,6 +60,7 @@ local DEFAULTS = {
   saveWhispers = true,
   reopenWhisperTabs = true,
   keepLinesLonger = true,
+  hoverBackground = true,
   minimapShow = true,
   minimapAngle = 200,
 }
@@ -102,6 +103,24 @@ function E.ApplyFade()
       Apply(_G[name])
     end
   end
+end
+-- Hover background (Thaxtin 2026-12-28): stock hover
+-- fade exists but is finicky -- mouse must sit still
+-- 0.2s, background only 25%, 1s to leave (Blizzard
+-- FloatingChatFrame.lua:9-10,22,1236-1244,1305-1350).
+-- Tick on (default): instant, 60%, quick leave. Off
+-- restores stock numbers exactly. Prat peer carries
+-- separate mouseover alpha the same way.
+function E.ApplyHoverBackground()
+  local on = E.DB().hoverBackground ~= false
+  DEFAULT_CHATFRAME_ALPHA = on and 0.6 or 0.25
+  CHAT_TAB_SHOW_DELAY = on and 0 or 0.2
+  CHAT_TAB_HIDE_DELAY = on and 0.2 or 1
+end
+function E.SetHoverBackground(on)
+  E.DB().hoverBackground = on and true or false
+  E.ApplyHoverBackground()
+  if E.RefreshPanel then E.RefreshPanel() end
 end
 function E.SetKeepLinesLonger(on)
   E.DB().keepLinesLonger = on and true or false

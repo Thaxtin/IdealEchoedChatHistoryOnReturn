@@ -80,6 +80,8 @@ function E.MenuModel()
       selected = E.DB().saveWhispers == true },
     { kind = "fade", label = "Keep chat lines longer",
       selected = E.DB().keepLinesLonger == true },
+    { kind = "hover", label = "Chat background on hover",
+      selected = E.DB().hoverBackground ~= false },
   }
 end
 
@@ -88,6 +90,8 @@ local function MenuAction(entry)
     E.SetSaveWhispers(not E.DB().saveWhispers)
   elseif entry.kind == "fade" then
     E.SetKeepLinesLonger(not E.DB().keepLinesLonger)
+  elseif entry.kind == "hover" then
+    E.SetHoverBackground(E.DB().hoverBackground == false)
   end
 end
 E.MenuAction = MenuAction

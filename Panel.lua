@@ -12,7 +12,7 @@
 
 local E = IECHO
 local panel, pages, tabBtns = nil, {}, {}
-local whisperCheck, reopenCheck, fadeCheck, minimapCheck, standDownText
+local whisperCheck, reopenCheck, fadeCheck, hoverCheck, minimapCheck, standDownText
 local tabDropBtn, tabSaveCheck, tabMenu
 local selectedTab = nil
 
@@ -287,6 +287,10 @@ function E.RefreshPanel()
     reopenCheck:SetChecked(
       E.DB().reopenWhisperTabs ~= false)
   end
+  if hoverCheck then
+    hoverCheck:SetChecked(
+      E.DB().hoverBackground ~= false)
+  end
   if fadeCheck then
     fadeCheck:SetChecked(
       E.DB().keepLinesLonger ~= false)
@@ -397,7 +401,7 @@ local function BuildPanel()
   if not okFont then
     title:SetFontObject("GameFontNormalLarge")
   else
-    while size > 14 and title:GetStringWidth() > 500 do
+    while size > 14 and title:GetStringWidth() > 440 do
       size = size - 1
       title:SetFont(fontPath, size, "")
     end
@@ -438,19 +442,24 @@ local function BuildPanel()
         E.ApplyMinimapVisibility()
       end
     end)
-  SectionHead(settings, "CHAT HISTORY", -64)
-  whisperCheck = CheckRow(settings, "Save whispers", -88,
+  hoverCheck = CheckRow(settings,
+    "Chat background on hover", -56, function(self)
+      E.SetHoverBackground(
+        self:GetChecked() and true or false)
+    end)
+  SectionHead(settings, "CHAT HISTORY", -90)
+  whisperCheck = CheckRow(settings, "Save whispers", -114,
     function(self)
       E.SetSaveWhispers(
         self:GetChecked() and true or false)
     end)
   reopenCheck = CheckRow(settings,
-    "Reopen whisper tabs", -114, function(self)
+    "Reopen whisper tabs", -140, function(self)
       E.DB().reopenWhisperTabs =
         self:GetChecked() and true or false
     end)
   fadeCheck = CheckRow(settings,
-    "Keep chat lines longer", -140, function(self)
+    "Keep chat lines longer", -166, function(self)
       E.SetKeepLinesLonger(
         self:GetChecked() and true or false)
     end)
@@ -459,7 +468,7 @@ local function BuildPanel()
   -- tabs plus one tick, so an insane tab count never
   -- grows the panel. All tabs on by default; Combat
   -- Log never listed, never saved.
-  local tabY = -218
+  local tabY = -244
   local function CurrentTabs()
     local entries, seen = {}, {}
     for id = 1, (E.MaxWindows and E.MaxWindows() or 10) do
@@ -503,15 +512,15 @@ local function BuildPanel()
   local dropLabel = settings:CreateFontString(nil,
     "OVERLAY", "GameFontNormal")
   dropLabel:SetPoint("TOPLEFT", settings, "TOPLEFT",
-    28, -170)
+    28, -196)
   dropLabel:SetText("Record this tab:")
   dropLabel:SetTextColor(0.92, 0.90, 0.84)
   tabDropBtn = HouseButton(settings,
     ((selectedTab and selectedTab.label) or "No tabs")
       .. "  v", 200, 24)
   tabDropBtn:SetPoint("TOPLEFT", settings, "TOPLEFT",
-    150, -166)
-  tabSaveCheck = CheckRow(settings, "Save it", -166,
+    150, -192)
+  tabSaveCheck = CheckRow(settings, "Save it", -192,
     function(self)
       if selectedTab then
         E.SetTabSave(selectedTab.key,
@@ -601,6 +610,9 @@ local function BuildPanel()
     -- body cream. "Published <date>" founding line joins
     -- at listing when the date exists.
     fs:SetText("|cffffd200v" .. E.VERSION .. "|r\n\n"
+      .. "New tick: Chat background on hover -- "
+      .. "instant, stronger, no sitting still.\n\n"
+      .. "|cffffd200v1.0.1|r\n\n"
       .. "Divider shows AM/PM, and the date when the "
       .. "restored chat is not from today. New tick: "
       .. "Keep chat lines longer, so faded lines stop "

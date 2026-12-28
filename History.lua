@@ -583,10 +583,10 @@ ev:SetScript("OnEvent", function(_, event, isLogin, isReload)
             "|cffffd200TEST BUILD RUNNING: IECHO "
             .. E.VERSION .. "|r")
         end
-        pcall(E.ApplyFade) pcall(E.Restore)
+        pcall(E.ApplyFade) pcall(E.ApplyHoverBackground) pcall(E.Restore)
       end)
     else
-      pcall(E.ApplyFade)
+      pcall(E.ApplyFade) pcall(E.ApplyHoverBackground)
       pcall(E.Restore)
     end
   end
