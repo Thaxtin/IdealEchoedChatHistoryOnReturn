@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+- New tick "Chat background on hover" (default on): instant, stronger hover background; off restores stock.
+- Banner title shrinks sooner so version clears the close button.
+
 ## 1.0.1
 - Divider: AM/PM always, date when restored chat is not from today.
 - About gold boxes: mouse-up re-selects the address.
