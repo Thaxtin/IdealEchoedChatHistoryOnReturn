@@ -2,7 +2,7 @@
 ## Title: Ideal Echoed Chat History, On Return
 ## Notes: /reload — You mean your chat didn't get the memo?
 ## Author: Thaxtin
-## Version: 1.0.2
+## Version: 1.0.3
 ## IconTexture: Interface\AddOns\IdealEchoedChatHistoryOnReturn\IdealSeal
 ## OptionalDeps: Titan
 ## SavedVariables: IdealEchoedChatHistoryOnReturnDB
@@ -11,6 +11,3 @@ History.lua
 Panel.lua
 Minimap.lua
 Titan.lua
-## X-Curse-Project-ID: 1907783
-## X-Wago-ID: 4N2nbaNL
-## X-WoWI-ID: 27438

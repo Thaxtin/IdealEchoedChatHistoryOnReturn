@@ -33,9 +33,11 @@ no themes, no helpers.
 - Record any tab or not: a dropdown lists your current tabs — permanent
   and whisper — and one tick decides for the tab you pick; turning one
   off drops its saved history at once
-- Keep chat lines longer; Chat background on hover (instant, stronger than stock) (default on): lines stay visible 10 minutes
+- Keep chat lines longer (default on): lines stay visible 10 minutes
   instead of fading invisible at 2 and leaving holes in the window;
   one tick restores the stock fade
+- Chat background on hover (default on): instant, stronger hover
+  background than stock's finicky fade-in; one tick restores stock
 - Titan Panel readout shows how many lines are held for your character,
   with a per-tab breakdown in the tooltip
 - Clear saved history really clears: chat already in your windows never

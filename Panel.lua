@@ -401,7 +401,7 @@ local function BuildPanel()
   if not okFont then
     title:SetFontObject("GameFontNormalLarge")
   else
-    while size > 14 and title:GetStringWidth() > 440 do
+    while size > 14 and title:GetStringWidth() > 400 do
       size = size - 1
       title:SetFont(fontPath, size, "")
     end
@@ -610,6 +610,9 @@ local function BuildPanel()
     -- body cream. "Published <date>" founding line joins
     -- at listing when the date exists.
     fs:SetText("|cffffd200v" .. E.VERSION .. "|r\n\n"
+      .. "Whisper tab restore settles before drawing, "
+      .. "no more overlapped chat.\n\n"
+      .. "|cffffd200v1.0.2|r\n\n"
       .. "New tick: Chat background on hover -- "
       .. "instant, stronger, no sitting still.\n\n"
       .. "|cffffd200v1.0.1|r\n\n"
