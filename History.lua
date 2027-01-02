@@ -574,10 +574,12 @@ ev:SetScript("OnEvent", function(_, event, isLogin, isReload)
     pcall(E.Snapshot)
   elseif event == "PLAYER_ENTERING_WORLD"
     and (isLogin or isReload) then
-    -- A moment later, once the game has set its chat
-    -- tabs up (ChatMate Forever shape).
+    -- One second later, once the game has set its chat
+    -- tabs up (Thaxtin 2027-01-01: instant restore
+    -- overlapped General into the whisper tab and ate
+    -- the tab; ChatMate shape, longer settle).
     if C_Timer and C_Timer.After then
-      C_Timer.After(0, function()
+      C_Timer.After(1, function()
         if E.IsTestBuild and DEFAULT_CHAT_FRAME then
           DEFAULT_CHAT_FRAME:AddMessage(
             "|cffffd200TEST BUILD RUNNING: IECHO "

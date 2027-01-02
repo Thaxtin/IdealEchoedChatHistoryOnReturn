@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.3
+- Restore waits a second for chat tabs to settle: no overlapped lines, whisper tab reopens.
+
 ## 1.0.2
 - New tick "Chat background on hover" (default on): instant, stronger hover background; off restores stock.
 - Banner title shrinks sooner so version clears the close button.

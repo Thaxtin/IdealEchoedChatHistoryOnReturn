@@ -11,7 +11,13 @@ IECHO = IECHO or {}
 local E = IECHO
 
 E.FULL_NAME = "Ideal Echoed Chat History, On Return"
-E.ADDON_FOLDER = "IdealEchoedChatHistoryOnReturn"
+-- Own folder from the load vararg: T staging folder
+-- differs from live, hardcoded name read live toc
+-- version on test builds (Thaxtin 2027-01-01).
+local ADDON_NAME = ...
+E.ADDON_FOLDER = type(ADDON_NAME) == "string"
+  and ADDON_NAME ~= "" and ADDON_NAME
+  or "IdealEchoedChatHistoryOnReturn"
 E.HOOK = "/reload — You mean your chat didn't get the memo?"
 E.SUBTITLE = "Your chat, back in colour after a reload."
 E.BUTTON_ICON = "Interface\\AddOns\\"

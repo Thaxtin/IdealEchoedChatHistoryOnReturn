@@ -116,6 +116,25 @@ local function DressMenuBackdrop()
   end
 end
 
+-- Menu stands until pick/outside click, no timeout
+-- (Thaxtin 2027-01-01, both surfaces): stock dropdown
+-- OnUpdate auto-hides; park while open, restore on hide.
+local function ParkMenuTimeout()
+  local list = _G.DropDownList1
+  if list and list:IsShown() then
+    if not E._menuOnUpdate then
+      E._menuOnUpdate = list:GetScript("OnUpdate")
+      list:HookScript("OnHide", function()
+        if E._menuOnUpdate then
+          list:SetScript("OnUpdate", E._menuOnUpdate)
+          E._menuOnUpdate = nil
+        end
+      end)
+    end
+    list:SetScript("OnUpdate", nil)
+  end
+end
+
 function E.ToggleMenu(anchor)
   E.HideHoverTooltips()
   if not dropdown then
@@ -138,6 +157,7 @@ function E.ToggleMenu(anchor)
   end, "MENU")
   ToggleDropDownMenu(1, nil, dropdown, anchor, 0, 0)
   DressMenuBackdrop()
+  ParkMenuTimeout()
 end
 
 -- Titan menu prepare: gold full-name title, own
@@ -270,6 +290,7 @@ function E.InitBroker()
         if type(toggle) == "function" and frame then
           pcall(toggle, frame)
           DressMenuBackdrop()
+          ParkMenuTimeout()
         else
           E.ToggleMenu(frame)
         end
